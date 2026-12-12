@@ -1,42 +1,25 @@
-<div align="center">
+<h2 align="center">Olá, eu sou o Pedro 🤍</h2>
 
-# Pedro Moreira
+<br/>
 
-Desenvolvedor Full-Stack focado em aplicações web interativas, sistemas em tempo real, back-end e ferramentas open-source.
+🎓 Estudante de Engenharia de Software<br/>
+🔎 Em busca da minha primeira oportunidade na área de tecnologia
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-1f2328?style=flat-square&logo=typescript&logoColor=3178C6)](#stack)
-[![React](https://img.shields.io/badge/React-1f2328?style=flat-square&logo=react&logoColor=61DAFB)](#stack)
-[![Node.js](https://img.shields.io/badge/Node.js-1f2328?style=flat-square&logo=nodedotjs&logoColor=5FA04E)](#stack)
-[![Java](https://img.shields.io/badge/Java_21-1f2328?style=flat-square&logo=openjdk&logoColor=ED8B00)](#stack)
-[![Spring Boot](https://img.shields.io/badge/Spring_Boot-1f2328?style=flat-square&logo=springboot&logoColor=6DB33F)](#stack)
-[![Python](https://img.shields.io/badge/Python-1f2328?style=flat-square&logo=python&logoColor=3776AB)](#stack)
-[![Supabase](https://img.shields.io/badge/Supabase-1f2328?style=flat-square&logo=supabase&logoColor=3ECF8E)](#stack)
+Gosto de explorar tecnologia construindo projetos práticos — de ferramentas de segurança e análise de dados até sistemas interativos de RPG feitos para jogar com meus amigos. Acredito que o melhor jeito de aprender é tirando ideias do papel e entendendo como as coisas funcionam por baixo dos panos.
 
-</div>
+🛡️ Me aprofundando em **cibersegurança**, análise de arquivos e proteção de sistemas<br/>
+🤍 Construindo ferramentas úteis, projetos com dados e aplicações web do zero
 
----
+<br/>
 
-### Projetos em destaque
+### 🚀 Stacks
 
-| Projeto | Descrição | Stack | Links |
-| :--- | :--- | :--- | :--- |
-| **[Códice do Aventureiro Online](https://github.com/PedroM-K/codice-do-aventureiro-online)** | Grimório digital de D&D (SRD 5.2) e Escudo do Mestre com sincronização bidirecional de fichas, rolagens e combate em tempo real. | `React` `TypeScript` `Tailwind` `Supabase` `IndexedDB` | [Demo](https://pedrom-k.github.io/codice-do-aventureiro-online/) |
-| **[Malware Triage](https://github.com/PedroM-K/malware-triage)** | Ferramenta em Python para triagem estática e análise heurística de binários PE (entropia de Shannon e auditoria de IAT). | `Python` `PE Analysis` `Pytest` | [Código](https://github.com/PedroM-K/malware-triage) |
-| **[Shadowrun: Anarchy Cloud](https://github.com/PedroM-K/Shadowrun-Anarchy-Cloud)** | Gerenciador de fichas e campanhas com contas na nuvem, rolagens ao vivo, PWA offline e versão desktop. | `JavaScript` `Electron` `Supabase` `PWA` | [Demo](https://pedrom-k.github.io/Shadowrun-Anarchy-Cloud/) |
-| **[Baozi Store API](https://github.com/PedroM-K/baozi-store-api)** | API REST em arquitetura MVC para controle de clientes, produtos e pedidos com persistência JPA e testes. | `Java 21` `Spring Boot` `JPA` `H2` `Maven` | [Código](https://github.com/PedroM-K/baozi-store-api) |
+<p>
+  <a href="https://skillicons.dev">
+    <img src="https://skillicons.dev/icons?i=python,ts,js,java,spring,react,nodejs,postgres,supabase,git,docker" alt="Minhas stacks" />
+  </a>
+</p>
 
----
+<br/>
 
-### Stack
-
-- **Front-end:** React, TypeScript, Vite, Tailwind CSS, Framer Motion, HTML/CSS
-- **Back-end:** Node.js, Express, WebSockets, Java 21, Spring Boot, Python
-- **Banco & Infra:** PostgreSQL, Supabase (Auth, RLS, Realtime), IndexedDB, Docker, GitHub Pages
-- **Desktop:** Electron
-
----
-
-### Contato
-
-- **GitHub:** [github.com/PedroM-K](https://github.com/PedroM-K)
-- **E-mail:** pedromoreiralonga999@gmail.com
+📫 Contato: `pedromoreiralonga999@gmail.com`
