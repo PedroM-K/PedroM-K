@@ -21,7 +21,6 @@ Desenvolvedor Full-Stack focado em aplicações web interativas, sistemas em tem
 | Projeto | Descrição | Stack | Links |
 | :--- | :--- | :--- | :--- |
 | **[Códice do Aventureiro Online](https://github.com/PedroM-K/codice-do-aventureiro-online)** | Grimório digital de D&D (SRD 5.2) e Escudo do Mestre com sincronização bidirecional de fichas, rolagens e combate em tempo real. | `React` `TypeScript` `Tailwind` `Supabase` `IndexedDB` | [Demo](https://pedrom-k.github.io/codice-do-aventureiro-online/) |
-| **[Sonora](https://github.com/PedroM-K/music-discord)** | Bot de música para Discord controlado por painel web via WebSocket, com recorte exato de trechos via FFmpeg e playlists persistentes. | `TypeScript` `Discord.js` `Express` `FFmpeg` `React` `Docker` | [Código](https://github.com/PedroM-K/music-discord) |
 | **[Malware Triage](https://github.com/PedroM-K/malware-triage)** | Ferramenta em Python para triagem estática e análise heurística de binários PE (entropia de Shannon e auditoria de IAT). | `Python` `PE Analysis` `Pytest` | [Código](https://github.com/PedroM-K/malware-triage) |
 | **[Shadowrun: Anarchy Cloud](https://github.com/PedroM-K/Shadowrun-Anarchy-Cloud)** | Gerenciador de fichas e campanhas com contas na nuvem, rolagens ao vivo, PWA offline e versão desktop. | `JavaScript` `Electron` `Supabase` `PWA` | [Demo](https://pedrom-k.github.io/Shadowrun-Anarchy-Cloud/) |
 | **[Baozi Store API](https://github.com/PedroM-K/baozi-store-api)** | API REST em arquitetura MVC para controle de clientes, produtos e pedidos com persistência JPA e testes. | `Java 21` `Spring Boot` `JPA` `H2` `Maven` | [Código](https://github.com/PedroM-K/baozi-store-api) |
@@ -33,7 +32,7 @@ Desenvolvedor Full-Stack focado em aplicações web interativas, sistemas em tem
 - **Front-end:** React, TypeScript, Vite, Tailwind CSS, Framer Motion, HTML/CSS
 - **Back-end:** Node.js, Express, WebSockets, Java 21, Spring Boot, Python
 - **Banco & Infra:** PostgreSQL, Supabase (Auth, RLS, Realtime), IndexedDB, Docker, GitHub Pages
-- **Desktop & Mídia:** Electron, FFmpeg, Discord.js
+- **Desktop:** Electron
 
 ---
 
