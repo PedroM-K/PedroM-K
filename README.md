@@ -1,11 +1,11 @@
-<img src="assets/banner.svg?v=5" width="100%" alt="Pedro Moreira — Engenharia de Software, Cibersegurança e Análise de Dados">
+<img src="assets/banner.svg?v=6" width="100%" alt="Pedro Moreira — Engenharia de Software, Cibersegurança e Análise de Dados">
 
 <img src="assets/about.svg?v=5" width="100%" alt="Sobre Pedro Moreira de Souza, especialidades em cibersegurança e dados, e ficha técnica.">
 
 <p align="center">
   <a href="mailto:pedromoreiralonga999@gmail.com"><img src="assets/link-1.svg?v=5" width="24.4%" alt="E-mail: pedromoreiralonga999@gmail.com"></a>
   <a href="https://linkedin.com/in/pedro-moreira-82a8a136a/"><img src="assets/link-2.svg?v=5" width="24.4%" alt="LinkedIn de Pedro Moreira"></a>
-  <a href="https://github.com/PedroM-K?tab=repositories"><img src="assets/link-3.svg?v=5" width="24.4%" alt="Repositórios autorais de PedroM-K"></a>
+  <a href="https://github.com/PedroM-K?tab=repositories"><img src="assets/link-3.svg?v=6" width="24.4%" alt="Repositórios autorais de PedroM-K"></a>
   <a href="https://github.com/PedroM-K?tab=stars"><img src="assets/link-4.svg?v=5" width="24.4%" alt="Favoritos de PedroM-K"></a>
 </p>
 
@@ -15,8 +15,8 @@
 <p align="center">
   <a href="https://github.com/PedroM-K/malware-triage"><img src="assets/proj-1.svg?v=5" width="49.4%" alt="malware-triage: Workstation de triagem estática de malware e análise binária."></a>
   <a href="https://github.com/PedroM-K/codice-do-aventureiro-online"><img src="assets/proj-2.svg?v=5" width="49.4%" alt="codice-do-aventureiro-online: Grimório e ficha digital em tempo real para D&D 5.5e."></a>
-  <a href="https://github.com/PedroM-K/music-discord"><img src="assets/proj-3.svg?v=5" width="49.4%" alt="music-discord: Bot de música para Discord com painel web em tempo real."></a>
-  <a href="https://github.com/PedroM-K/Shadowrun-Anarchy-Cloud"><img src="assets/proj-4.svg?v=5" width="49.4%" alt="Shadowrun-Anarchy-Cloud: Gerenciador de fichas de Shadowrun: Anarchy na nuvem."></a>
+  <a href="https://github.com/PedroM-K/Shadowrun-Anarchy-Cloud"><img src="assets/proj-3.svg?v=6" width="49.4%" alt="Shadowrun-Anarchy-Cloud: Gerenciador de fichas de Shadowrun: Anarchy na nuvem."></a>
+  <a href="https://github.com/PedroM-K/compendio-o-chamado"><img src="assets/proj-4.svg?v=6" width="49.4%" alt="compendio-o-chamado: Compêndio estático em HTML, CSS e JS para a mesa O Chamado RPG."></a>
 </p>
 
 <a href="mailto:pedromoreiralonga999@gmail.com"><img src="assets/footer.svg?v=5" width="100%" alt="Contato: pedromoreiralonga999@gmail.com — Pedro Moreira de Souza"></a>

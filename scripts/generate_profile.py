@@ -252,7 +252,7 @@ def build_banner(mascot_b64: str) -> str:
     <rect x="968" y="24" width="208" height="208" fill="#101612" stroke="{LINE}" stroke-width="1.2"/>
     <image x="970" y="26" width="204" height="204" href="data:image/png;base64,{mascot_b64}" style="image-rendering: pixelated; image-rendering: crisp-edges;"/>
     <text class="mono" x="968" y="252" font-size="11" fill="{TEXT_MUTED}">@PEDROM-K</text>
-    <text class="mono" x="1176" y="252" font-size="11" fill="{GREEN}" text-anchor="end">11 REPOS</text>
+    <text class="mono" x="1176" y="252" font-size="11" fill="{GREEN}" text-anchor="end">10 REPOS</text>
   </g>
   <rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="4" fill="none" stroke="{LINE}"/>
 </svg>'''
@@ -626,7 +626,7 @@ def main() -> None:
         "about.svg": build_about(),
         "link-1.svg": build_link_chip("01", "E-mail", "pedromoreiralonga999"),
         "link-2.svg": build_link_chip("02", "LinkedIn", "/in/pedro-moreira"),
-        "link-3.svg": build_link_chip("03", "Repositórios", "11 projetos autorais"),
+        "link-3.svg": build_link_chip("03", "Repositórios", "10 projetos autorais"),
         "link-4.svg": build_link_chip("04", "Favoritos", "Stars no GitHub"),
         "activity.svg": build_activity(contrib_path),
         "projects-header.svg": build_section_label("05", "PROJETOS EM DESTAQUE", "CLIQUE PARA ABRIR NO GITHUB"),
@@ -645,18 +645,18 @@ def main() -> None:
             "TypeScript · React · Supabase · Tailwind",
         ),
         "proj-3.svg": build_project_card(
-            "BOT · AUTOMAÇÃO",
-            "music-discord",
-            "Bot de música para Discord com painel web em tempo real,",
-            "reprodução de trechos exatos e persistência de filas.",
-            "TypeScript · Discord.js · WebSockets · Supabase",
-        ),
-        "proj-4.svg": build_project_card(
             "DESKTOP · CLOUD",
             "Shadowrun-Anarchy-Cloud",
             "Gerenciador de fichas para Shadowrun: Anarchy com contas",
             "na nuvem, campanhas por convite e versão desktop.",
             "JavaScript · Electron · Supabase · PWA",
+        ),
+        "proj-4.svg": build_project_card(
+            "WEB · COMUNIDADE",
+            "compendio-o-chamado",
+            "Compêndio estático em HTML, CSS e JS puro para regras,",
+            "trilhas e itens da mesa O Chamado RPG no GitHub Pages.",
+            "HTML · CSS · JavaScript · GitHub Pages",
         ),
         "footer.svg": build_footer(wolf_b64),
     }
