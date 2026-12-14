@@ -1,6 +1,6 @@
-<img src="assets/banner.svg" width="100%" alt="Pedro Moreira — Engenharia de Software, Cibersegurança, github.com/PedroM-K">
+<img src="assets/banner.svg" width="100%" alt="Pedro Moreira — Engenharia de Software, Cibersegurança e Dados, github.com/PedroM-K">
 
-<img src="assets/profile.svg" width="100%" alt="Sobre Pedro Moreira de Souza: estudante de Engenharia de Software focado em cibersegurança, análise estática e desenvolvimento web.">
+<img src="assets/profile.svg" width="100%" alt="Sobre Pedro Moreira de Souza: estudante de Engenharia de Software focado em cibersegurança e dados.">
 
 <img src="assets/bar-contact.svg" width="100%" alt="Contato e Links">
 <p align="center">

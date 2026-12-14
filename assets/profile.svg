@@ -37,8 +37,8 @@
 
     <text class="b" x="18" y="60" font-size="14" font-weight="700" fill="#ee3a04">Sobre mim:</text>
     <text class="b" x="18" y="83" font-size="13.5" fill="#ececec">Estudante de Engenharia de Software focado em aprender construindo</text>
-    <text class="b" x="18" y="103" font-size="13.5" fill="#ececec">projetos práticos — de ferramentas de cibersegurança e análise estática</text>
-    <text class="b" x="18" y="123" font-size="13.5" fill="#ececec">de arquivos até sistemas web em tempo real e apps de RPG com amigos.</text>
+    <text class="b" x="18" y="103" font-size="13.5" fill="#ececec">projetos práticos — de ferramentas de cibersegurança e análise de</text>
+    <text class="b" x="18" y="123" font-size="13.5" fill="#ececec">dados até sistemas interativos de RPG criados para jogar com amigos.</text>
 
     <text class="b" x="18" y="160" font-size="14" font-weight="700" fill="#ee3a04">O que eu busco:</text>
     <text class="b" x="18" y="183" font-size="13.5" fill="#ececec">Minha primeira oportunidade na área de tecnologia, onde eu possa</text>
@@ -52,7 +52,7 @@
     <rect x="1" y="1" width="710" height="32" fill="url(#silver)"/>
     <line x1="1" y1="33" x2="711" y2="33" stroke="#000000" stroke-opacity="0.5"/>
     <text class="b" x="14" y="22" font-size="14.5" font-weight="700" fill="#060606">Detalhes</text>
-    <rect x="12" y="42" width="136" height="28" fill="#1b1b1b"/><rect x="150" y="42" width="550" height="28" fill="#121212"/><text class="b" x="22" y="61" font-size="13.5" font-weight="700" fill="#c6c6c6">Status:</text><text class="b" x="162" y="61" font-size="13.5" fill="#ececec">Aberto a oportunidades (estágio / júnior)</text><line x1="12" y1="72" x2="700" y2="72" stroke="#262626" stroke-width="1"/><rect x="12" y="74" width="136" height="28" fill="#1b1b1b"/><rect x="150" y="74" width="550" height="28" fill="#121212"/><text class="b" x="22" y="93" font-size="13.5" font-weight="700" fill="#c6c6c6">Curso:</text><text class="b" x="162" y="93" font-size="13.5" fill="#ececec">Engenharia de Software</text><line x1="12" y1="104" x2="700" y2="104" stroke="#262626" stroke-width="1"/><rect x="12" y="106" width="136" height="28" fill="#1b1b1b"/><rect x="150" y="106" width="550" height="28" fill="#121212"/><text class="b" x="22" y="125" font-size="13.5" font-weight="700" fill="#c6c6c6">Foco:</text><text class="b" x="162" y="125" font-size="13.5" fill="#ececec">Cibersegurança, análise estática e desenvolvimento web</text><line x1="12" y1="136" x2="700" y2="136" stroke="#262626" stroke-width="1"/><rect x="12" y="138" width="136" height="28" fill="#1b1b1b"/><rect x="150" y="138" width="550" height="28" fill="#121212"/><text class="b" x="22" y="157" font-size="13.5" font-weight="700" fill="#c6c6c6">Local:</text><text class="b" x="162" y="157" font-size="13.5" fill="#ececec">Brasil</text><line x1="12" y1="168" x2="700" y2="168" stroke="#262626" stroke-width="1"/><rect x="12" y="170" width="136" height="28" fill="#1b1b1b"/><rect x="150" y="170" width="550" height="28" fill="#121212"/><text class="b" x="22" y="189" font-size="13.5" font-weight="700" fill="#c6c6c6">Autor:</text><text class="b" x="162" y="189" font-size="13.5" fill="#ececec">Pedro Moreira de Souza</text>
+    <rect x="12" y="42" width="136" height="28" fill="#1b1b1b"/><rect x="150" y="42" width="550" height="28" fill="#121212"/><text class="b" x="22" y="61" font-size="13.5" font-weight="700" fill="#c6c6c6">Status:</text><text class="b" x="162" y="61" font-size="13.5" fill="#ececec">Aberto a oportunidades (estágio / júnior)</text><line x1="12" y1="72" x2="700" y2="72" stroke="#262626" stroke-width="1"/><rect x="12" y="74" width="136" height="28" fill="#1b1b1b"/><rect x="150" y="74" width="550" height="28" fill="#121212"/><text class="b" x="22" y="93" font-size="13.5" font-weight="700" fill="#c6c6c6">Curso:</text><text class="b" x="162" y="93" font-size="13.5" fill="#ececec">Engenharia de Software</text><line x1="12" y1="104" x2="700" y2="104" stroke="#262626" stroke-width="1"/><rect x="12" y="106" width="136" height="28" fill="#1b1b1b"/><rect x="150" y="106" width="550" height="28" fill="#121212"/><text class="b" x="22" y="125" font-size="13.5" font-weight="700" fill="#c6c6c6">Foco:</text><text class="b" x="162" y="125" font-size="13.5" fill="#ececec">Cibersegurança e Dados</text><line x1="12" y1="136" x2="700" y2="136" stroke="#262626" stroke-width="1"/><rect x="12" y="138" width="136" height="28" fill="#1b1b1b"/><rect x="150" y="138" width="550" height="28" fill="#121212"/><text class="b" x="22" y="157" font-size="13.5" font-weight="700" fill="#c6c6c6">Local:</text><text class="b" x="162" y="157" font-size="13.5" fill="#ececec">Brasil</text><line x1="12" y1="168" x2="700" y2="168" stroke="#262626" stroke-width="1"/><rect x="12" y="170" width="136" height="28" fill="#1b1b1b"/><rect x="150" y="170" width="550" height="28" fill="#121212"/><text class="b" x="22" y="189" font-size="13.5" font-weight="700" fill="#c6c6c6">Autor:</text><text class="b" x="162" y="189" font-size="13.5" fill="#ececec">Pedro Moreira de Souza</text>
   </g>
 
   <!-- LEFT: Stacks & Interests Window -->
@@ -77,7 +77,7 @@
 
     <!-- Metadata below artwork -->
     <text class="b" x="20" y="528" font-size="18" font-weight="700" fill="#ececec">Engenharia de Software</text>
-    <text class="b" x="20" y="554" font-size="14" fill="#c6c6c6">Cibersegurança &amp; Full-Stack</text>
+    <text class="b" x="20" y="554" font-size="14" fill="#c6c6c6">Cibersegurança &amp; Dados</text>
     <text class="b" x="20" y="576" font-size="14" fill="#8a8a8a">Brasil</text>
 
     <!-- Online badge -->

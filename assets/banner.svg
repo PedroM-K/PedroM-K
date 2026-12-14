@@ -78,14 +78,14 @@
       </g>
     </g>
 
-    <text class="m" x="600" y="226" font-size="16" fill="#cfcfcf" text-anchor="middle">Engenharia de Software   ·   Cibersegurança   ·   github.com/PedroM-K</text>
+    <text class="m" x="600" y="226" font-size="16" fill="#cfcfcf" text-anchor="middle">Engenharia de Software   ·   Cibersegurança &amp; Dados   ·   github.com/PedroM-K</text>
 
     <!-- Bottom marquee bar -->
     <rect x="0" y="258" width="1200" height="38" fill="#232323"/>
     <rect x="0" y="258" width="1200" height="1.5" fill="url(#chrome)"/>
     <g clip-path="url(#clipMq)">
       <g class="mq">
-        <text class="m" x="0" y="282" font-size="14.5" fill="#efefef">bem-vindo ao meu github   +   engenharia de software &amp; cibersegurança   +   python · typescript · react · java · supabase · docker   +   aberto a oportunidades em tech   +   malware-triage · códice do aventureiro · music-discord   +   bem-vindo ao meu github   +   engenharia de software &amp; cibersegurança   +   python · typescript · react · java · supabase · docker   +   aberto a oportunidades em tech   +   malware-triage · códice do aventureiro · music-discord   +   </text>
+        <text class="m" x="0" y="282" font-size="14.5" fill="#efefef">bem-vindo ao meu github   +   cibersegurança &amp; dados   +   engenharia de software   +   python · sql · typescript · react · docker   +   aberto a oportunidades em tech   +   malware-triage · códice do aventureiro · music-discord   +   bem-vindo ao meu github   +   cibersegurança &amp; dados   +   engenharia de software   +   python · sql · typescript · react · docker   +   aberto a oportunidades em tech   +   malware-triage · códice do aventureiro · music-discord   +   </text>
       </g>
     </g>
   </g>

@@ -234,8 +234,8 @@ def build_banner() -> str:
     dot_mask = generate_dot_matrix_text_mask("Pedro Moreira", 1040, 150, step=5)
 
     marquee_chunk = (
-        "bem-vindo ao meu github   +   engenharia de software &amp; cibersegurança   +   "
-        "python · typescript · react · java · supabase · docker   +   "
+        "bem-vindo ao meu github   +   cibersegurança &amp; dados   +   "
+        "engenharia de software   +   python · sql · typescript · react · docker   +   "
         "aberto a oportunidades em tech   +   malware-triage · códice do aventureiro · music-discord   +   "
     )
     marquee_full = marquee_chunk * 2
@@ -308,7 +308,7 @@ def build_banner() -> str:
       </g>
     </g>
 
-    <text class="m" x="600" y="226" font-size="16" fill="#cfcfcf" text-anchor="middle">Engenharia de Software   ·   Cibersegurança   ·   github.com/PedroM-K</text>
+    <text class="m" x="600" y="226" font-size="16" fill="#cfcfcf" text-anchor="middle">Engenharia de Software   ·   Cibersegurança &amp; Dados   ·   github.com/PedroM-K</text>
 
     <!-- Bottom marquee bar -->
     <rect x="0" y="258" width="{w}" height="38" fill="#232323"/>
@@ -346,7 +346,7 @@ def build_profile(artwork_b64: str) -> str:
     details = [
         ("Status:", "Aberto a oportunidades (estágio / júnior)"),
         ("Curso:", "Engenharia de Software"),
-        ("Foco:", "Cibersegurança, análise estática e desenvolvimento web"),
+        ("Foco:", "Cibersegurança e Dados"),
         ("Local:", "Brasil"),
         ("Autor:", "Pedro Moreira de Souza"),
     ]
@@ -385,8 +385,8 @@ def build_profile(artwork_b64: str) -> str:
 
     <text class="b" x="18" y="60" font-size="14" font-weight="700" fill="{ACCENT}">Sobre mim:</text>
     <text class="b" x="18" y="83" font-size="13.5" fill="{TEXT_PRI}">Estudante de Engenharia de Software focado em aprender construindo</text>
-    <text class="b" x="18" y="103" font-size="13.5" fill="{TEXT_PRI}">projetos práticos — de ferramentas de cibersegurança e análise estática</text>
-    <text class="b" x="18" y="123" font-size="13.5" fill="{TEXT_PRI}">de arquivos até sistemas web em tempo real e apps de RPG com amigos.</text>
+    <text class="b" x="18" y="103" font-size="13.5" fill="{TEXT_PRI}">projetos práticos — de ferramentas de cibersegurança e análise de</text>
+    <text class="b" x="18" y="123" font-size="13.5" fill="{TEXT_PRI}">dados até sistemas interativos de RPG criados para jogar com amigos.</text>
 
     <text class="b" x="18" y="160" font-size="14" font-weight="700" fill="{ACCENT}">O que eu busco:</text>
     <text class="b" x="18" y="183" font-size="13.5" fill="{TEXT_PRI}">Minha primeira oportunidade na área de tecnologia, onde eu possa</text>
@@ -425,7 +425,7 @@ def build_profile(artwork_b64: str) -> str:
 
     <!-- Metadata below artwork -->
     <text class="b" x="20" y="528" font-size="18" font-weight="700" fill="{TEXT_PRI}">Engenharia de Software</text>
-    <text class="b" x="20" y="554" font-size="14" fill="{TEXT_SEC}">Cibersegurança &amp; Full-Stack</text>
+    <text class="b" x="20" y="554" font-size="14" fill="{TEXT_SEC}">Cibersegurança &amp; Dados</text>
     <text class="b" x="20" y="576" font-size="14" fill="{TEXT_MUTED}">Brasil</text>
 
     <!-- Online badge -->
