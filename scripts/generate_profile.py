@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import base64
 import io
+import json
+from datetime import datetime
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -504,6 +506,243 @@ def build_project_row(name: str, desc: str, stack: str) -> str:
 </svg>'''
 
 
+def build_activity(contrib_path: Path) -> str:
+    """Builds a retro chrome media-player activity card from real GitHub GraphQL contribution data."""
+    w, h = 1200, 610
+    data = json.loads(contrib_path.read_text(encoding="utf-8"))
+    cal = data["data"]["viewer"]["contributionsCollection"]["contributionCalendar"]
+    weeks = cal["weeks"]
+    total = cal["totalContributions"]
+
+    all_days = [d for wk in weeks for d in wk["contributionDays"]]
+    active_days = sum(1 for d in all_days if d["contributionCount"] > 0)
+    best_day = max(all_days, key=lambda d: d["contributionCount"])
+    best_count = best_day["contributionCount"]
+    best_date_str = best_day["date"]
+
+    # Longest streak
+    cur_streak = max_streak = 0
+    for d in all_days:
+        if d["contributionCount"] > 0:
+            cur_streak += 1
+            if cur_streak > max_streak:
+                max_streak = cur_streak
+        else:
+            cur_streak = 0
+
+    months_pt = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"]
+    best_dt = datetime.strptime(best_date_str, "%Y-%m-%d")
+    best_label = f"{best_dt.day} {months_pt[best_dt.month - 1]}"
+    last_dt = datetime.strptime(all_days[-1]["date"], "%Y-%m-%d")
+    updated_label = f"{last_dt.day} {months_pt[last_dt.month - 1].lower()}"
+
+    # Layout metrics for 53 weeks inside LCD 2 (x=24..1176)
+    num_weeks = len(weeks)
+    grid_x = 96
+    cell = 15
+    gap = 4.6
+    step = cell + gap
+
+    # Equalizer bars (top of LCD 2: y=204..304, max_h=96)
+    week_totals = [sum(d["contributionCount"] for d in wk["contributionDays"]) for wk in weeks]
+    max_week = max(week_totals) or 1
+    eq_bottom = 304
+    eq_max_h = 92
+    eq_svg = []
+    for wi, wt in enumerate(week_totals):
+        bx = grid_x + wi * step
+        if wt == 0:
+            bh = 4
+            cap_col = "#2b4232"
+            fill_ref = "#142118"
+        else:
+            # Square-root scaling keeps both moderate and peak weeks clearly readable
+            ratio = (wt / max_week) ** 0.55
+            bh = max(10, round(ratio * eq_max_h))
+            cap_col = "#dcfce7"
+            fill_ref = "url(#eqBar)"
+        by = eq_bottom - bh
+        eq_svg.append(f'<rect x="{bx:.1f}" y="{by}" width="{cell}" height="{bh}" rx="1.2" fill="{fill_ref}"/>')
+        eq_svg.append(f'<rect x="{bx:.1f}" y="{by}" width="{cell}" height="2.6" rx="1" fill="{cap_col}"/>')
+
+    # Heatmap 53x7 (y=322..468)
+    hm_y = 322
+    hm_svg = []
+    best_highlight = ""
+
+    def level_color(c: int) -> str:
+        if c == 0:
+            return "#141c16"
+        if c <= 2:
+            return "#14532d"
+        if c <= 6:
+            return "#16a34a"
+        if c <= 19:
+            return "#4ade80"
+        return "#bbf7d0"
+
+    month_labels_svg = []
+    seen_months: set[tuple[int, int]] = set()
+
+    for wi, wk in enumerate(weeks):
+        wx = grid_x + wi * step
+        days = wk["contributionDays"]
+        if days:
+            first_dt = datetime.strptime(days[0]["date"], "%Y-%m-%d")
+            ym = (first_dt.year, first_dt.month)
+            if ym not in seen_months and wi < num_weeks - 1:
+                seen_months.add(ym)
+                month_labels_svg.append(
+                    f'<text class="m" x="{wx:.1f}" y="486" font-size="11.5" fill="{TEXT_MUTED}">{months_pt[first_dt.month - 1]}</text>'
+                )
+        for d in days:
+            wd = d["weekday"]  # 0=Sun .. 6=Sat
+            cy = hm_y + wd * (cell + 4)
+            cnt = d["contributionCount"]
+            col = level_color(cnt)
+            hm_svg.append(f'<rect x="{wx:.1f}" y="{cy}" width="{cell}" height="{cell}" rx="2.2" fill="{col}"/>')
+            if d["date"] == best_date_str and best_count > 0:
+                best_highlight = (
+                    f'<rect x="{wx - 1.8:.1f}" y="{cy - 1.8}" width="{cell + 3.6}" height="{cell + 3.6}" '
+                    f'rx="3" fill="none" stroke="#ffffff" stroke-width="2"/>'
+                )
+
+    streak_text = f"{max_streak} dia" if max_streak == 1 else f"{max_streak} dias"
+    total_fmt = f"{total:,}".replace(",", ".")
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Atividade de Pedro: {total_fmt} contribuições nos últimos 12 meses, {active_days} dias ativos, melhor dia {best_count} em {best_label}, maior sequência {streak_text}.">
+  <title>Atividade de Pedro — Histórico de Commits</title>
+  <defs>
+    <style>
+      .b {{ font-family: {FONT_SANS}; }}
+      .m {{ font-family: {FONT_MONO}; }}
+      text {{ white-space: pre; }}
+      .pulse {{ animation: pulse 2.2s ease-in-out infinite; }}
+      @keyframes pulse {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.35; }} }}
+      @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}
+    </style>
+    <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e5efe7"/>
+      <stop offset="0.06" stop-color="#c9d7cc"/>
+      <stop offset="0.88" stop-color="#9fb0a3"/>
+      <stop offset="1" stop-color="#7c8e80"/>
+    </linearGradient>
+    <linearGradient id="btnMetal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7fcf8"/>
+      <stop offset="0.5" stop-color="#c8d6cb"/>
+      <stop offset="1" stop-color="#8b9c8f"/>
+    </linearGradient>
+    <linearGradient id="eqBar" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#14532d"/>
+      <stop offset="0.55" stop-color="#22c55e"/>
+      <stop offset="1" stop-color="#86efac"/>
+    </linearGradient>
+    <linearGradient id="prog" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#16a34a"/>
+      <stop offset="1" stop-color="#4ade80"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer brushed metallic chrome shell -->
+  <rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="14" fill="url(#shell)" stroke="#5b6e60"/>
+  <rect x="2" y="2" width="{w-4}" height="{h-4}" rx="12.5" fill="none" stroke="#ffffff" stroke-opacity="0.35"/>
+
+  <!-- Classic title bar + horizontal grip lines -->
+  <text class="b" x="28" y="34" font-size="18.5" font-weight="700" fill="#090f0a">Atividade de Pedro</text>
+  <g stroke="#7c8f81" stroke-width="1.5">
+    <line x1="232" y1="22" x2="1168" y2="22"/>
+    <line x1="232" y1="27" x2="1168" y2="27"/>
+    <line x1="232" y1="32" x2="1168" y2="32"/>
+  </g>
+  <g stroke="#e8f3ea" stroke-width="1" opacity="0.65">
+    <line x1="232" y1="23.2" x2="1168" y2="23.2"/>
+    <line x1="232" y1="28.2" x2="1168" y2="28.2"/>
+    <line x1="232" y1="33.2" x2="1168" y2="33.2"/>
+  </g>
+
+  <!-- LCD Panel 1: Header & KPI Stats -->
+  <rect x="24" y="52" width="1152" height="108" rx="6" fill="#070a08" stroke="#425246" stroke-width="1.5"/>
+  <polygon points="48,74 48,86 60,80" fill="{ACCENT}" class="pulse"/>
+  <text class="m" x="68" y="84.5" font-size="12.5" font-weight="700" fill="{ACCENT}" letter-spacing="1.4">NOW PLAYING</text>
+  <text class="m" x="48" y="121" font-size="27" font-weight="700" fill="#f0fdf4">histórico de commits</text>
+  <text class="m" x="48" y="144" font-size="12.5" fill="{TEXT_MUTED}">últimos 12 meses   ·   atualizado em {escape(updated_label)}</text>
+
+  <!-- Vertical dividers -->
+  <g stroke="#1b291f" stroke-width="1">
+    <line x1="448" y1="70" x2="448" y2="142"/>
+    <line x1="636" y1="70" x2="636" y2="142"/>
+    <line x1="812" y1="70" x2="812" y2="142"/>
+    <line x1="986" y1="70" x2="986" y2="142"/>
+  </g>
+
+  <!-- 4 KPI Columns -->
+  <text class="m" x="470" y="84" font-size="12" fill="{ACCENT_MID}" letter-spacing="1.2">CONTRIBUIÇÕES</text>
+  <text class="m" x="470" y="132" font-size="33" font-weight="700" fill="#f0fdf4">{escape(total_fmt)}</text>
+
+  <text class="m" x="658" y="84" font-size="12" fill="{ACCENT_MID}" letter-spacing="1.2">DIAS ATIVOS</text>
+  <text class="m" x="658" y="132" font-size="33" font-weight="700" fill="#f0fdf4">{active_days}</text>
+
+  <text class="m" x="834" y="84" font-size="12" fill="{ACCENT_MID}" letter-spacing="1.2">MELHOR DIA</text>
+  <text class="m" x="834" y="132" font-size="33" font-weight="700" fill="{ACCENT}">{best_count}</text>
+
+  <text class="m" x="1008" y="84" font-size="12" fill="{ACCENT_MID}" letter-spacing="1.2">MAIOR SEQUÊNCIA</text>
+  <text class="m" x="1008" y="132" font-size="31" font-weight="700" fill="#f0fdf4">{escape(streak_text)}</text>
+
+  <!-- LCD Panel 2: Equalizer + Heatmap -->
+  <rect x="24" y="174" width="1152" height="360" rx="6" fill="#070a08" stroke="#425246" stroke-width="1.5"/>
+
+  <!-- Equalizer spectrum bars -->
+  {"".join(eq_svg)}
+
+  <!-- Weekday labels -->
+  <text class="m" x="84" y="352" font-size="11.5" fill="{TEXT_MUTED}" text-anchor="end">SEG</text>
+  <text class="m" x="84" y="390" font-size="11.5" fill="{TEXT_MUTED}" text-anchor="end">QUA</text>
+  <text class="m" x="84" y="428" font-size="11.5" fill="{TEXT_MUTED}" text-anchor="end">SEX</text>
+
+  <!-- Heatmap squares -->
+  {"".join(hm_svg)}
+  {best_highlight}
+
+  <!-- Month labels -->
+  {"".join(month_labels_svg)}
+
+  <!-- Bottom LCD Legend -->
+  <text class="m" x="96" y="514" font-size="12" fill="{TEXT_MUTED}">1 QUADRADO = 1 DIA</text>
+  <rect x="292" y="502" width="14" height="14" rx="2" fill="none" stroke="#ffffff" stroke-width="1.8"/>
+  <text class="m" x="316" y="514" font-size="12" fill="#e8f2ea">MELHOR DIA: {best_count} EM {escape(best_label)}</text>
+
+  <text class="m" x="942" y="514" font-size="11.5" fill="{TEXT_MUTED}" text-anchor="end">MENOS</text>
+  <rect x="954" y="503" width="13" height="13" rx="2" fill="#141c16"/>
+  <rect x="973" y="503" width="13" height="13" rx="2" fill="#14532d"/>
+  <rect x="992" y="503" width="13" height="13" rx="2" fill="#16a34a"/>
+  <rect x="1011" y="503" width="13" height="13" rx="2" fill="#4ade80"/>
+  <rect x="1030" y="503" width="13" height="13" rx="2" fill="#bbf7d0"/>
+  <text class="m" x="1054" y="514" font-size="11.5" fill="{TEXT_MUTED}">MAIS</text>
+
+  <!-- Bottom Chrome Media Transport Controls -->
+  <!-- Prev button -->
+  <circle cx="52" cy="572" r="17" fill="url(#btnMetal)" stroke="#4c5c50" stroke-width="1.3"/>
+  <rect x="44" y="565" width="3" height="14" fill="#0d140f"/>
+  <polygon points="58,565 58,579 48,572" fill="#0d140f"/>
+
+  <!-- Play button -->
+  <circle cx="96" cy="572" r="18.5" fill="url(#btnMetal)" stroke="#4c5c50" stroke-width="1.4"/>
+  <polygon points="91,563 91,581 106,572" fill="#0d140f"/>
+
+  <!-- Next button -->
+  <circle cx="140" cy="572" r="17" fill="url(#btnMetal)" stroke="#4c5c50" stroke-width="1.3"/>
+  <polygon points="133,565 133,579 143,572" fill="#0d140f"/>
+  <rect x="144" y="565" width="3" height="14" fill="#0d140f"/>
+
+  <!-- Scrubber progress track -->
+  <rect x="192" y="568.5" width="760" height="7" rx="3.5" fill="#141c16" stroke="#5b6e60" stroke-width="0.8"/>
+  <rect x="192" y="568.5" width="602" height="7" rx="3.5" fill="url(#prog)"/>
+  <circle cx="794" cy="572" r="8.5" fill="{ACCENT}" stroke="#0b120d" stroke-width="2"/>
+
+  <text class="m" x="1172" y="577" font-size="14" fill="#1c2920" text-anchor="end">github.com/PedroM-K</text>
+</svg>'''
+
+
 def build_footer() -> str:
     w, h = 1200, 210
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Vamos construir algo. Contato: pedromoreiralonga999@gmail.com">
@@ -532,6 +771,7 @@ def build_footer() -> str:
 def main() -> None:
     avatar_path = ASSETS / "avatar.png"
     artwork_b64 = render_binary_dither_mascot(avatar_path, size=434)
+    contrib_path = ROOT / "scripts" / "contributions.json"
 
     icon_mail = [
         "#######",
@@ -578,6 +818,7 @@ def main() -> None:
         "contact-2.svg": build_contact_btn("LinkedIn", icon_linkedin, "0.35s"),
         "contact-3.svg": build_contact_btn("Ver Repositórios", icon_repos, "0.70s"),
         "contact-4.svg": build_contact_btn("Ver Favoritos", icon_stars, "1.05s"),
+        "activity.svg": build_activity(contrib_path),
         "bar-projects.svg": build_silver_bar("Projetos em Destaque", "repositórios públicos"),
         "lab-malware-triage.svg": build_project_row(
             "malware-triage",

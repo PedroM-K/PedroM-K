@@ -10,6 +10,8 @@
   <a href="https://github.com/PedroM-K?tab=stars"><img src="assets/contact-4.svg?v=3" width="24.4%" alt="Ver Favoritos"></a>
 </p>
 
+<a href="https://github.com/PedroM-K?tab=repositories"><img src="assets/activity.svg?v=1" width="100%" alt="Atividade de Pedro: 159 contribuições nos últimos 12 meses, 19 dias ativos, melhor dia 54 em 11 dez."></a>
+
 <img src="assets/bar-projects.svg?v=3" width="100%" alt="Projetos em Destaque">
 <p>
   <a href="https://github.com/PedroM-K/malware-triage"><img src="assets/lab-malware-triage.svg?v=3" width="100%" alt="malware-triage: Workstation de triagem estática de malware e análise binária (PE, ZIP/JAR, scripts e YARA-X)."></a>
