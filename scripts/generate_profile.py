@@ -1,479 +1,639 @@
 """
-Gerador de assets SVG (Cyber / Security HUD) para o perfil GitHub de Pedro Moreira de Souza.
-Execute `python scripts/generate_profile.py` para regenerar todos os SVGs em `assets/`.
+Gerador de assets SVG para o perfil GitHub de Pedro Moreira de Souza (PedroM-K).
+Estética: matte charcoal, barras metálicas cromadas, tipografia dot-matrix e arte 1-bit dithered.
+
+Uso:
+  python scripts/generate_profile.py
+  python scripts/generate_profile.py --photo caminho/da/foto.jpg
 """
 
+from __future__ import annotations
+
+import argparse
+import base64
+import io
+import math
 from pathlib import Path
 from xml.sax.saxutils import escape
+
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
 ASSETS.mkdir(parents=True, exist_ok=True)
 
-# Design Tokens — Cyber / Security HUD
-BG_DEEP = "#080c12"
-BG_PANEL = "#0d131d"
-BG_INSET = "#090e16"
-BORDER = "#1e2d3d"
-BORDER_HI = "#2a4158"
-CYAN = "#22d3ee"
-EMERALD = "#10b981"
-AMBER = "#f59e0b"
-VIOLET = "#a78bfa"
-SKY = "#38bdf8"
-ROSE = "#fb7185"
-TEXT_PRI = "#eef4fa"
-TEXT_SEC = "#94a3b8"
-TEXT_MUTED = "#64748b"
+# Palette — Matte Monochrome + Metallic Chrome + Disciplined Accents
+BG_DARK = "#0b0b0b"
+BG_CARD = "#111111"
+BG_CELL_L = "#1b1b1b"
+BG_CELL_R = "#121212"
+BORDER = "#3a3a3a"
+BORDER_DIM = "#262626"
+ACCENT = "#ee3a04"      # Vermilion orange
+ONLINE = "#2dd4bf"      # Crisp teal (status only)
+TEXT_PRI = "#ececec"
+TEXT_SEC = "#c6c6c6"
+TEXT_MUTED = "#8a8a8a"
 
-FONT_SANS = "'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif"
-FONT_MONO = "'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', 'Courier New', monospace"
+FONT_SANS = "Verdana, Geneva, 'DejaVu Sans', Tahoma, sans-serif"
+FONT_MONO = "'Consolas', 'Courier New', Courier, monospace"
+
+SILVER_DEFS = """
+    <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.46" stop-color="#cacaca"/>
+      <stop offset="0.50" stop-color="#828282"/>
+      <stop offset="0.60" stop-color="#e3e3e3"/>
+      <stop offset="1" stop-color="#9a9a9a"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8f8f8"/>
+      <stop offset="0.50" stop-color="#d6d6d6"/>
+      <stop offset="1" stop-color="#b0b0b0"/>
+    </linearGradient>"""
 
 
-def hud_corners(w: int, h: int, color: str = CYAN, size: int = 12, inset: int = 1) -> str:
-    x0, y0 = inset, inset
-    x1, y1 = w - inset, h - inset
-    s = size
-    return (
-        f'<g fill="none" stroke="{color}" stroke-width="1.6" stroke-linecap="square" opacity="0.85">'
-        f'<path d="M{x0} {y0+s} L{x0} {y0} L{x0+s} {y0}"/>'
-        f'<path d="M{x1-s} {y0} L{x1} {y0} L{x1} {y0+s}"/>'
-        f'<path d="M{x0} {y1-s} L{x0} {y1} L{x0+s} {y1}"/>'
-        f'<path d="M{x1-s} {y1} L{x1} {y1} L{x1} {y1-s}"/>'
-        f"</g>"
-    )
+def load_font(name: str, size: int) -> ImageFont.FreeTypeFont:
+    candidates = [
+        Path("C:/Windows/Fonts") / name,
+        Path("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"),
+    ]
+    for p in candidates:
+        if p.exists():
+            return ImageFont.truetype(str(p), size)
+    return ImageFont.load_default()
+
+
+def generate_dot_matrix_text_mask(text: str, box_w: int, box_h: int, step: int = 5) -> str:
+    """Renders serif display text via Pillow and converts it into a crisp dot-matrix SVG mask."""
+    img = Image.new("L", (box_w, box_h), 0)
+    draw = ImageDraw.Draw(img)
+    font = load_font("georgia.ttf", 122)
+    bbox = draw.textbbox((0, 0), text, font=font)
+    tw = bbox[2] - bbox[0]
+    th = bbox[3] - bbox[1]
+    tx = (box_w - tw) // 2 - bbox[0]
+    ty = (box_h - th) // 2 - bbox[1]
+    draw.text((tx, ty), text, fill=255, font=font)
+
+    dots = []
+    px = img.load()
+    r = 1.65
+    for y in range(step // 2, box_h, step):
+        for x in range(step // 2, box_w, step):
+            val = px[x, y]
+            if val > 95:
+                op = "1" if val > 190 else "0.6"
+                dots.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#ffffff" fill-opacity="{op}"/>')
+    return "".join(dots)
+
+
+def bayer_dither_to_png_b64(img: Image.Image, size: int = 128, is_photo: bool = False) -> str:
+    """Applies crisp 4x4 Bayer ordered 1-bit dithering and returns base64 PNG."""
+    bayer4 = [
+        [0, 8, 2, 10],
+        [12, 4, 14, 6],
+        [3, 11, 1, 9],
+        [15, 7, 13, 5],
+    ]
+    resample = Image.Resampling.LANCZOS if is_photo else Image.Resampling.NEAREST
+    gray = ImageOps.fit(img.convert("L"), (size, size), method=resample)
+    if is_photo:
+        gray = ImageOps.autocontrast(gray, cutoff=2)
+    out = Image.new("RGB", (size, size), (46, 46, 46))
+    src = gray.load()
+    dst = out.load()
+    for y in range(size):
+        for x in range(size):
+            v = src[x, y]
+            threshold = (bayer4[y & 3][x & 3] + 0.5) * 16.0
+            if not is_photo and v == 58:
+                dst[x, y] = (46, 46, 46)
+            elif v > threshold:
+                dst[x, y] = (238, 238, 238)
+            else:
+                dst[x, y] = (14, 14, 14)
+    buf = io.BytesIO()
+    out.save(buf, format="PNG", optimize=True)
+    return base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def render_icosahedron_artwork(size: int = 128) -> str:
+    """Procedurally renders a dramatic chiaroscuro 3D icosahedron (D20), Bayer 1-bit dithered."""
+    res = size * 2
+    img = Image.new("L", (res, res), 58)  # Flat studio charcoal backdrop (sentinel=58)
+    draw = ImageDraw.Draw(img)
+    cx, cy = res / 2.0, res / 2.0
+
+    # Golden ratio icosahedron vertices
+    phi = (1.0 + math.sqrt(5.0)) / 2.0
+    raw_verts = [
+        (-1, phi, 0), (1, phi, 0), (-1, -phi, 0), (1, -phi, 0),
+        (0, -1, phi), (0, 1, phi), (0, -1, -phi), (0, 1, -phi),
+        (phi, 0, -1), (phi, 0, 1), (-phi, 0, -1), (-phi, 0, 1),
+    ]
+    verts = []
+    # Rotate for iconic dramatic angle
+    ax, ay, az = 0.42, 0.55, 0.18
+    for vx, vy, vz in raw_verts:
+        l = math.sqrt(vx * vx + vy * vy + vz * vz)
+        vx, vy, vz = vx / l, vy / l, vz / l
+        # Rot X
+        vy, vz = vy * math.cos(ax) - vz * math.sin(ax), vy * math.sin(ax) + vz * math.cos(ax)
+        # Rot Y
+        vx, vz = vx * math.cos(ay) + vz * math.sin(ay), -vx * math.sin(ay) + vz * math.cos(ay)
+        # Rot Z
+        vx, vy = vx * math.cos(az) - vy * math.sin(az), vx * math.sin(az) + vy * math.cos(az)
+        verts.append((vx, vy, vz))
+
+    faces = [
+        (0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11),
+        (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8),
+        (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9),
+        (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1),
+    ]
+
+    # Key light from top-left-front + rim light from right
+    light = (-0.52, -0.58, 0.63)
+    rim = (0.78, 0.25, -0.57)
+    scale = res * 0.40
+
+    # Sort faces by average Z (painter's algorithm)
+    face_list = []
+    for i, j, k in faces:
+        v0, v1, v2 = verts[i], verts[j], verts[k]
+        ux, uy, uz = v1[0] - v0[0], v1[1] - v0[1], v1[2] - v0[2]
+        wx, wy, wz = v2[0] - v0[0], v2[1] - v0[1], v2[2] - v0[2]
+        nx = uy * wz - uz * wy
+        ny = uz * wx - ux * wz
+        nz = ux * wy - uy * wx
+        nl = math.sqrt(nx * nx + ny * ny + nz * nz) or 1.0
+        nx, ny, nz = nx / nl, ny / nl, nz / nl
+        # Only front-facing
+        if nz > -0.05:
+            avg_z = (v0[2] + v1[2] + v2[2]) / 3.0
+            diff = max(0.0, nx * light[0] + ny * light[1] + nz * light[2])
+            rim_v = max(0.0, nx * rim[0] + ny * rim[1] + nz * rim[2]) ** 2 * 0.45
+            shade = int(min(252, max(16, 22 + diff * 225 + rim_v * 140)))
+            pts = [(cx + v[0] * scale, cy + v[1] * scale) for v in (v0, v1, v2)]
+            face_list.append((avg_z, pts, shade))
+
+    face_list.sort(key=lambda t: t[0])
+    for _, pts, shade in face_list:
+        draw.polygon(pts, fill=shade, outline=20)
+
+    # Crisp specular highlight lines on brightest edges
+    for _, pts, shade in face_list:
+        if shade > 165:
+            draw.line([pts[0], pts[1], pts[2], pts[0]], fill=245, width=1)
+
+    return bayer_dither_to_png_b64(img, size=size)
 
 
 def build_banner() -> str:
-    w, h = 1200, 310
-    traces_left = [
-        ("M0 92 L120 92 L162 134 L276 134", 5.2, "-1.1s", CYAN),
-        ("M0 156 L88 156 L124 192 L248 192", 6.4, "-3.2s", EMERALD),
-        ("M0 218 L142 218 L178 182 L222 182", 4.8, "-2.0s", CYAN),
-    ]
-    traces_right = [
-        ("M1200 92 L1080 92 L1038 134 L924 134", 5.6, "-0.8s", CYAN),
-        ("M1200 156 L1112 156 L1076 192 L952 192", 6.1, "-4.0s", EMERALD),
-        ("M1200 218 L1058 218 L1022 182 L978 182", 4.9, "-1.7s", CYAN),
+    w, h = 1200, 296
+    # Dense PCB-style circuit traces with 45-degree bends & via rings
+    traces = [
+        ("M0 34 L184 34 L224 74 L430 74", "#333333", 1.2, 6.2, "-1.4s"),
+        ("M0 68 L112 68 L168 124 L356 124 L394 86 L540 86", "#444444", 1.2, 7.5, "-4.1s"),
+        ("M0 112 L94 112 L144 162 L292 162", "#3a2525", 1.3, 5.4, "-2.3s"),
+        ("M0 174 L148 174 L208 114 L388 114", "#4a2424", 1.3, 6.8, "-0.6s"),
+        ("M0 214 L236 214 L276 174 L468 174", "#2e2e2e", 1.2, 5.9, "-3.5s"),
+        ("M1200 42 L1012 42 L958 96 L784 96", "#333333", 1.2, 6.6, "-2.1s"),
+        ("M1200 94 L1068 94 L1004 158 L812 158", "#4a2424", 1.3, 7.2, "-4.9s"),
+        ("M1200 148 L982 148 L930 96 L748 96", "#3a3a3a", 1.2, 5.8, "-1.0s"),
+        ("M1200 198 L1042 198 L986 142 L842 142", "#2f2f2f", 1.2, 6.4, "-3.1s"),
+        ("M1200 228 L918 228 L874 184 L710 184", "#402626", 1.2, 7.9, "-5.2s"),
     ]
     traces_svg = []
-    for path, dur, begin, col in traces_left + traces_right:
-        end_pt = path.split("L")[-1].strip().split()
-        ex, ey = end_pt[0], end_pt[1]
+    for path, stroke, sw, dur, begin in traces:
+        end_xy = path.split("L")[-1].strip().split()
         traces_svg.append(
-            f'<path d="{path}" fill="none" stroke="{col}" stroke-opacity="0.22" stroke-width="1.5"/>'
-            f'<circle cx="{ex}" cy="{ey}" r="3" fill="{col}" fill-opacity="0.45"/>'
-            f'<circle r="2.8" fill="{col}" filter="url(#glow)">'
+            f'<path d="{path}" fill="none" stroke="{stroke}" stroke-width="{sw}"/>'
+            f'<circle cx="{end_xy[0]}" cy="{end_xy[1]}" r="3.5" fill="#0d0d0d" stroke="{stroke}" stroke-width="1.3"/>'
+            f'<circle r="2.6" fill="#ececec">'
             f'<animateMotion dur="{dur}s" begin="{begin}" repeatCount="indefinite" path="{path}"/>'
             f"</circle>"
         )
 
-    marquee_text = (
-        "CIBERSEGURANÇA &amp; ANÁLISE ESTÁTICA   +   "
-        "ENGENHARIA DE SOFTWARE   +   "
-        "PYTHON · TYPESCRIPT · REACT · JAVA · SUPABASE · DOCKER   +   "
-        "ABERTO A OPORTUNIDADES EM TECH   +   "
-        "MALWARE TRIAGE · CÓDICE DO AVENTUREIRO · MUSIC DISCORD   +   "
-    )
-    marquee_full = marquee_text * 2
+    # Decorative via-hole rows (like real PCB silkscreen/vias in lndsmedia)
+    vias = []
+    for x0, y0, n, dx, dy in [
+        (560, 42, 6, 11, 0),
+        (560, 56, 6, 11, 0),
+        (688, 44, 5, 10, -8),
+        (960, 62, 6, 11, 0),
+        (190, 212, 5, 11, 0),
+        (482, 206, 5, 10, 8),
+    ]:
+        for i in range(n):
+            vias.append(
+                f'<circle cx="{x0 + i*dx}" cy="{y0 + i*dy}" r="3.2" fill="none" stroke="#666666" stroke-width="1.1" opacity="0.65"/>'
+            )
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Pedro Moreira de Souza — Engenharia de Software, Cibersegurança e Desenvolvimento Full-Stack">
-  <title>Pedro Moreira de Souza — Engenharia de Software &amp; Cibersegurança</title>
+    dot_mask = generate_dot_matrix_text_mask("Pedro Moreira", 1040, 150, step=5)
+
+    marquee_chunk = (
+        "bem-vindo ao meu github   +   engenharia de software &amp; cibersegurança   +   "
+        "python · typescript · react · java · supabase · docker   +   "
+        "aberto a oportunidades em tech   +   malware-triage · códice do aventureiro · music-discord   +   "
+    )
+    marquee_full = marquee_chunk * 2
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Pedro Moreira — Engenharia de Software, Cibersegurança, github.com/PedroM-K">
+  <title>Pedro Moreira — Engenharia de Software &amp; Cibersegurança</title>
   <defs>
     <style>
-      .sans {{ font-family: {FONT_SANS}; }}
-      .mono {{ font-family: {FONT_MONO}; }}
+      .b {{ font-family: {FONT_SANS}; }}
+      .m {{ font-family: {FONT_MONO}; }}
       text {{ white-space: pre; }}
-      .pulse {{ animation: pulse 2.4s ease-in-out infinite; }}
-      .marquee {{ animation: marquee 28s linear infinite; }}
-      .sheen {{ animation: sheen 5.5s ease-in-out infinite; }}
-      @keyframes pulse {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.25; }} }}
-      @keyframes marquee {{ 0% {{ transform: translateX(0); }} 100% {{ transform: translateX(-1640px); }} }}
-      @keyframes sheen {{ 0%, 60% {{ transform: translateX(-420px); }} 100% {{ transform: translateX(1100px); }} }}
+      .mq {{ animation: mq 32s linear infinite; }}
+      .sw {{ animation: sw 6s ease-in-out infinite; }}
+      @keyframes mq {{ 0% {{ transform: translateX(0); }} 100% {{ transform: translateX(-1820px); }} }}
+      @keyframes sw {{ 0%, 58% {{ transform: translateX(-220px); }} 100% {{ transform: translateX(1260px); }} }}
       @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}
     </style>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#070b11"/>
-      <stop offset="50%" stop-color="#0c1320"/>
-      <stop offset="100%" stop-color="#080d14"/>
-    </linearGradient>
-    <radialGradient id="halo" cx="50%" cy="46%" r="48%">
-      <stop offset="0%" stop-color="{CYAN}" stop-opacity="0.14"/>
-      <stop offset="55%" stop-color="{EMERALD}" stop-opacity="0.04"/>
-      <stop offset="100%" stop-color="{BG_DEEP}" stop-opacity="0"/>
+    {SILVER_DEFS}
+    <radialGradient id="calm" cx="50%" cy="46%" r="54%">
+      <stop offset="0" stop-color="#0d0d0d" stop-opacity="0.72"/>
+      <stop offset="0.75" stop-color="#0d0d0d" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#0d0d0d" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="titleGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="55%" stop-color="#d8f6ff"/>
-      <stop offset="100%" stop-color="{CYAN}"/>
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.6" stop-color="#ececec"/>
+      <stop offset="1" stop-color="#cccccc"/>
     </linearGradient>
-    <linearGradient id="sheenGrad" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
-      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.38"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
-    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#182636" stroke-width="0.8" stroke-opacity="0.45"/>
-    </pattern>
-    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
-      <rect width="4" height="1" fill="#000000" fill-opacity="0.22"/>
-    </pattern>
-    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="2.5" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    <filter id="glow" x="-15%" y="-25%" width="130%" height="150%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
     </filter>
-    <clipPath id="clipAll"><rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="10"/></clipPath>
-    <clipPath id="clipMarquee"><rect x="20" y="268" width="{w-40}" height="42"/></clipPath>
-    <clipPath id="clipTitle"><rect x="260" y="88" width="680" height="86"/></clipPath>
+    <mask id="nm">
+      <g transform="translate(80, 42)">
+        {dot_mask}
+      </g>
+    </mask>
+    <clipPath id="clipAll"><rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="6"/></clipPath>
+    <clipPath id="clipMq"><rect x="0" y="258" width="{w}" height="38"/></clipPath>
   </defs>
 
   <g clip-path="url(#clipAll)">
-    <rect width="{w}" height="{h}" fill="url(#bg)"/>
-    <rect width="{w}" height="{h}" fill="url(#grid)"/>
-    <rect width="{w}" height="{h}" fill="url(#halo)"/>
-    <rect width="{w}" height="{h}" fill="url(#scan)"/>
+    <rect width="{w}" height="{h}" fill="#0d0d0d"/>
+    <!-- Subtle horizontal bus lines -->
+    <g stroke="#1b1b1b" stroke-width="1">
+      <line x1="0" y1="24" x2="{w}" y2="24"/>
+      <line x1="0" y1="54" x2="{w}" y2="54"/>
+      <line x1="0" y1="136" x2="{w}" y2="136"/>
+      <line x1="0" y1="186" x2="{w}" y2="186"/>
+      <line x1="0" y1="238" x2="{w}" y2="238"/>
+    </g>
 
-    <!-- Top telemetry strip -->
-    <rect x="0" y="0" width="{w}" height="38" fill="#0a1019" fill-opacity="0.92"/>
-    <line x1="0" y1="38" x2="{w}" y2="38" stroke="{BORDER}" stroke-width="1"/>
-    <circle cx="28" cy="19" r="4.5" fill="{EMERALD}" class="pulse"/>
-    <text class="mono" x="44" y="23.5" font-size="12.5" fill="{EMERALD}" letter-spacing="1.4">SYS.ONLINE // PEDROM-K</text>
-    <text class="mono" x="{w-24}" y="23.5" font-size="12" fill="{TEXT_MUTED}" text-anchor="end" letter-spacing="1.2">ENGENHARIA DE SOFTWARE · CIBERSEGURANÇA · BR</text>
-
-    <!-- Circuit traces & animated packets -->
     {"".join(traces_svg)}
+    {"".join(vias)}
 
-    <!-- Center hero title -->
-    <text class="mono" x="600" y="90" font-size="12.5" fill="{CYAN}" text-anchor="middle" letter-spacing="3.5" opacity="0.9">PORTFÓLIO &amp; LABORATÓRIO TÉCNICO</text>
-    <g clip-path="url(#clipTitle)">
-      <text class="sans" x="600" y="154" font-size="62" font-weight="800" fill="url(#titleGrad)" text-anchor="middle" letter-spacing="5">PEDRO MOREIRA</text>
-      <g transform="skewX(-20)">
-        <rect class="sheen" x="260" y="92" width="140" height="78" fill="url(#sheenGrad)"/>
+    <ellipse cx="600" cy="126" rx="640" ry="136" fill="url(#calm)"/>
+
+    <!-- Dot-matrix serif display title with subtle crimson/rose backlight & metallic sheen -->
+    <g filter="url(#glow)" opacity="0.55">
+      <rect x="80" y="42" width="1040" height="150" fill="#a84a8e" mask="url(#nm)"/>
+    </g>
+    <g mask="url(#nm)">
+      <rect x="80" y="42" width="1040" height="150" fill="url(#ink)"/>
+      <g transform="skewX(-22)">
+        <rect class="sw" x="0" y="42" width="170" height="150" fill="url(#sheen)"/>
       </g>
     </g>
 
-    <!-- Subtitle -->
-    <text class="sans" x="600" y="194" font-size="17" fill="{TEXT_SEC}" text-anchor="middle">Construindo ferramentas de cibersegurança, aplicações web e sistemas interativos do zero</text>
-
-    <!-- Status chips -->
-    <g transform="translate(332, 214)">
-      <rect x="0" y="0" width="166" height="28" rx="4" fill="#0d1b26" stroke="{CYAN}" stroke-opacity="0.45"/>
-      <text class="mono" x="83" y="18.5" font-size="11.5" fill="{CYAN}" text-anchor="middle">CIBERSEGURANÇA</text>
-      <rect x="180" y="0" width="168" height="28" rx="4" fill="#0d1f1a" stroke="{EMERALD}" stroke-opacity="0.45"/>
-      <text class="mono" x="264" y="18.5" font-size="11.5" fill="{EMERALD}" text-anchor="middle">FULL-STACK DEV</text>
-      <rect x="362" y="0" width="174" height="28" rx="4" fill="#171326" stroke="{VIOLET}" stroke-opacity="0.45"/>
-      <text class="mono" x="449" y="18.5" font-size="11.5" fill="{VIOLET}" text-anchor="middle">SISTEMAS DE RPG</text>
-    </g>
+    <text class="m" x="600" y="226" font-size="16" fill="#cfcfcf" text-anchor="middle">Engenharia de Software   ·   Cibersegurança   ·   github.com/PedroM-K</text>
 
     <!-- Bottom marquee bar -->
-    <rect x="0" y="268" width="{w}" height="42" fill="#090e16"/>
-    <line x1="0" y1="268" x2="{w}" y2="268" stroke="{BORDER_HI}" stroke-width="1"/>
-    <g clip-path="url(#clipMarquee)">
-      <g class="marquee">
-        <text class="mono" x="24" y="294" font-size="13" fill="{TEXT_SEC}" letter-spacing="0.8">{marquee_full}</text>
+    <rect x="0" y="258" width="{w}" height="38" fill="#232323"/>
+    <rect x="0" y="258" width="{w}" height="1.5" fill="url(#chrome)"/>
+    <g clip-path="url(#clipMq)">
+      <g class="mq">
+        <text class="m" x="0" y="282" font-size="14.5" fill="#efefef">{marquee_full}</text>
       </g>
     </g>
   </g>
-
-  <rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="10" fill="none" stroke="{BORDER_HI}"/>
-  {hud_corners(w, h, CYAN, 14, 1)}
+  <rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="6" fill="none" stroke="#6a6a6a" stroke-opacity="0.6"/>
 </svg>'''
 
 
-def build_profile() -> str:
-    w, h = 1200, 266
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Sobre Pedro Moreira de Souza: estudante de Engenharia de Software focado em cibersegurança, análise estática de arquivos e desenvolvimento web.">
-  <title>Sobre Mim — Pedro Moreira de Souza</title>
+def build_profile(artwork_b64: str) -> str:
+    w, h = 1200, 756
+    # Left column: x=0..712 (width 712), Right column: x=730..1200 (width 470)
+    lw = 712
+    rx = 730
+    rw = 470
+
+    def detail_rows(y_start: int, rows: list[tuple[str, str]], row_h: int = 34) -> str:
+        out = []
+        y = y_start
+        for idx, (k, v) in enumerate(rows):
+            if idx > 0:
+                out.append(f'<line x1="12" y1="{y}" x2="{lw-12}" y2="{y}" stroke="{BORDER_DIM}" stroke-width="1"/>')
+            out.append(f'<rect x="12" y="{y+2}" width="136" height="{row_h-4}" fill="{BG_CELL_L}"/>')
+            out.append(f'<rect x="150" y="{y+2}" width="{lw-162}" height="{row_h-4}" fill="{BG_CELL_R}"/>')
+            out.append(f'<text class="b" x="22" y="{y + row_h//2 + 5}" font-size="13.5" font-weight="700" fill="{TEXT_SEC}">{escape(k)}</text>')
+            out.append(f'<text class="b" x="162" y="{y + row_h//2 + 5}" font-size="13.5" fill="{TEXT_PRI}">{escape(v)}</text>')
+            y += row_h
+        return "".join(out)
+
+    details = [
+        ("Status:", "Aberto a oportunidades (estágio / júnior)"),
+        ("Curso:", "Engenharia de Software"),
+        ("Foco:", "Cibersegurança, análise estática e desenvolvimento web"),
+        ("Local:", "Brasil"),
+        ("Autor:", "Pedro Moreira de Souza"),
+    ]
+    interests = [
+        ("Segurança", "Triagem estática de malware (PE, ZIP/JAR), regras YARA-X"),
+        ("Linguagens", "Python, TypeScript, JavaScript, Java"),
+        ("Web & App", "React, Vite, Tailwind CSS, Node.js, Electron"),
+        ("Dados & Ops", "PostgreSQL, Supabase, Docker, Git"),
+        ("Projetos", "Ferramentas de segurança, bots Discord e sistemas de RPG"),
+    ]
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Perfil de Pedro Moreira de Souza: estudante de Engenharia de Software focado em cibersegurança e desenvolvimento web.">
+  <title>Perfil — Pedro Moreira de Souza</title>
   <defs>
     <style>
-      .sans {{ font-family: {FONT_SANS}; }}
-      .mono {{ font-family: {FONT_MONO}; }}
+      .b {{ font-family: {FONT_SANS}; }}
+      .m {{ font-family: {FONT_MONO}; }}
       text {{ white-space: pre; }}
       .pulse {{ animation: pulse 2.2s ease-in-out infinite; }}
       @keyframes pulse {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.3; }} }}
       @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}
     </style>
+    {SILVER_DEFS}
   </defs>
 
-  <rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="10" fill="{BG_PANEL}" stroke="{BORDER}"/>
-  {hud_corners(w, h, CYAN, 12, 1)}
+  <!-- LEFT: Network status banner -->
+  <rect x="0.5" y="0.5" width="{lw-1}" height="52" fill="{BG_CARD}" stroke="{ONLINE}" stroke-width="1.3"/>
+  <text class="b" x="{lw/2}" y="32" font-size="16" font-weight="700" fill="{TEXT_PRI}" text-anchor="middle">Pedro está aberto a oportunidades em tecnologia</text>
 
-  <!-- Left: About Me -->
-  <text class="mono" x="34" y="38" font-size="12.5" fill="{CYAN}" letter-spacing="1.8">// SOBRE MIM</text>
-  <line x1="34" y1="50" x2="670" y2="50" stroke="{BORDER}" stroke-width="1"/>
+  <!-- LEFT: Blurbs Window -->
+  <g transform="translate(0, 68)">
+    <rect x="0.5" y="0.5" width="{lw-1}" height="240" fill="{BG_CARD}" stroke="{BORDER}"/>
+    <rect x="1" y="1" width="{lw-2}" height="32" fill="url(#silver)"/>
+    <line x1="1" y1="33" x2="{lw-1}" y2="33" stroke="#000000" stroke-opacity="0.5"/>
+    <text class="b" x="14" y="22" font-size="14.5" font-weight="700" fill="#060606">Sobre Pedro</text>
 
-  <text class="sans" x="34" y="84" font-size="16" fill="{TEXT_PRI}" font-weight="600">Olá! Sou o Pedro, estudante de Engenharia de Software em busca da</text>
-  <text class="sans" x="34" y="108" font-size="16" fill="{TEXT_PRI}" font-weight="600">minha primeira oportunidade na área de tecnologia.</text>
+    <text class="b" x="18" y="60" font-size="14" font-weight="700" fill="{ACCENT}">Sobre mim:</text>
+    <text class="b" x="18" y="83" font-size="13.5" fill="{TEXT_PRI}">Estudante de Engenharia de Software focado em aprender construindo</text>
+    <text class="b" x="18" y="103" font-size="13.5" fill="{TEXT_PRI}">projetos práticos — de ferramentas de cibersegurança e análise estática</text>
+    <text class="b" x="18" y="123" font-size="13.5" fill="{TEXT_PRI}">de arquivos até sistemas web em tempo real e apps de RPG com amigos.</text>
 
-  <text class="sans" x="34" y="144" font-size="14.5" fill="{TEXT_SEC}">Aprendo melhor construindo projetos práticos — de ferramentas de triagem</text>
-  <text class="sans" x="34" y="166" font-size="14.5" fill="{TEXT_SEC}">estática de malware e análise de arquivos até aplicações web em tempo real</text>
-  <text class="sans" x="34" y="188" font-size="14.5" fill="{TEXT_SEC}">e sistemas interativos de RPG criados para jogar com meus amigos.</text>
+    <text class="b" x="18" y="160" font-size="14" font-weight="700" fill="{ACCENT}">O que eu busco:</text>
+    <text class="b" x="18" y="183" font-size="13.5" fill="{TEXT_PRI}">Minha primeira oportunidade na área de tecnologia, onde eu possa</text>
+    <text class="b" x="18" y="203" font-size="13.5" fill="{TEXT_PRI}">contribuir com código limpo, curiosidade técnica e vontade real de</text>
+    <text class="b" x="18" y="223" font-size="13.5" fill="{TEXT_PRI}">entender como os sistemas funcionam por baixo dos panos.</text>
+  </g>
 
-  <text class="sans" x="34" y="226" font-size="14" fill="{TEXT_MUTED}">Foco em entender como sistemas funcionam por baixo dos panos e entregar</text>
-  <text class="sans" x="34" y="246" font-size="14" fill="{TEXT_MUTED}">software limpo, seguro e bem estruturado.</text>
+  <!-- LEFT: Details Window -->
+  <g transform="translate(0, 324)">
+    <rect x="0.5" y="0.5" width="{lw-1}" height="208" fill="{BG_CARD}" stroke="{BORDER}"/>
+    <rect x="1" y="1" width="{lw-2}" height="32" fill="url(#silver)"/>
+    <line x1="1" y1="33" x2="{lw-1}" y2="33" stroke="#000000" stroke-opacity="0.5"/>
+    <text class="b" x="14" y="22" font-size="14.5" font-weight="700" fill="#060606">Detalhes</text>
+    {detail_rows(40, details, 32)}
+  </g>
 
-  <!-- Right: Telemetry box -->
-  <rect x="704" y="22" width="466" height="222" rx="8" fill="{BG_INSET}" stroke="{BORDER}"/>
-  <rect x="704" y="22" width="466" height="32" rx="8" fill="#111a27"/>
-  <rect x="704" y="42" width="466" height="12" fill="#111a27"/>
-  <line x1="704" y1="54" x2="1170" y2="54" stroke="{BORDER}"/>
-  <circle cx="724" cy="38" r="4" fill="{EMERALD}" class="pulse"/>
-  <text class="mono" x="738" y="42.5" font-size="12" fill="{TEXT_PRI}" letter-spacing="1.4">TELEMETRIA // PERFIL</text>
+  <!-- LEFT: Stacks & Interests Window -->
+  <g transform="translate(0, 548)">
+    <rect x="0.5" y="0.5" width="{lw-1}" height="208" fill="{BG_CARD}" stroke="{BORDER}"/>
+    <rect x="1" y="1" width="{lw-2}" height="32" fill="url(#silver)"/>
+    <line x1="1" y1="33" x2="{lw-1}" y2="33" stroke="#000000" stroke-opacity="0.5"/>
+    <text class="b" x="14" y="22" font-size="14.5" font-weight="700" fill="#060606">Stacks &amp; Interesses</text>
+    {detail_rows(40, interests, 32)}
+  </g>
 
-  <g class="mono" font-size="13">
-    <text x="724" y="84" fill="{TEXT_MUTED}">STATUS</text>
-    <text x="826" y="84" fill="{EMERALD}" font-weight="600">● Aberto a oportunidades</text>
-    <line x1="724" y1="97" x2="1150" y2="97" stroke="{BORDER}" stroke-opacity="0.55"/>
+  <!-- RIGHT: Portrait / Artwork Card -->
+  <g transform="translate({rx}, 0)">
+    <rect x="0.5" y="0.5" width="{rw-1}" height="755" fill="{BG_CARD}" stroke="{BORDER}"/>
+    <rect x="1" y="1" width="{rw-2}" height="32" fill="url(#silver)"/>
+    <line x1="1" y1="33" x2="{rw-1}" y2="33" stroke="#000000" stroke-opacity="0.5"/>
+    <text class="b" x="14" y="22" font-size="14.5" font-weight="700" fill="#060606">Pedro Moreira</text>
 
-    <text x="724" y="120" fill="{TEXT_MUTED}">CURSO</text>
-    <text x="826" y="120" fill="{TEXT_PRI}">Engenharia de Software</text>
-    <line x1="724" y1="133" x2="1150" y2="133" stroke="{BORDER}" stroke-opacity="0.55"/>
+    <!-- Dithered 1-bit monochrome frame -->
+    <rect x="16" y="48" width="438" height="438" fill="#181818" stroke="#ececec" stroke-width="2"/>
+    <image x="18" y="50" width="434" height="434" href="data:image/png;base64,{artwork_b64}" style="image-rendering: pixelated; image-rendering: crisp-edges;"/>
 
-    <text x="724" y="156" fill="{TEXT_MUTED}">FOCO</text>
-    <text x="826" y="156" fill="{CYAN}">Cibersegurança &amp; Full-Stack</text>
-    <line x1="724" y1="169" x2="1150" y2="169" stroke="{BORDER}" stroke-opacity="0.55"/>
+    <!-- Metadata below artwork -->
+    <text class="b" x="20" y="528" font-size="18" font-weight="700" fill="{TEXT_PRI}">Engenharia de Software</text>
+    <text class="b" x="20" y="554" font-size="14" fill="{TEXT_SEC}">Cibersegurança &amp; Full-Stack</text>
+    <text class="b" x="20" y="576" font-size="14" fill="{TEXT_MUTED}">Brasil</text>
 
-    <text x="724" y="192" fill="{TEXT_MUTED}">STACK</text>
-    <text x="826" y="192" fill="{TEXT_PRI}">Python · TS · React · Java</text>
-    <line x1="724" y1="205" x2="1150" y2="205" stroke="{BORDER}" stroke-opacity="0.55"/>
+    <!-- Online badge -->
+    <rect x="20" y="596" width="144" height="30" rx="2" fill="#0e1e1c" stroke="{ONLINE}" stroke-opacity="0.45"/>
+    <circle cx="36" cy="611" r="4.5" fill="{ONLINE}" class="pulse"/>
+    <text class="b" x="50" y="616" font-size="13.5" font-weight="700" fill="{ONLINE}">Online agora!</text>
 
-    <text x="724" y="228" fill="{TEXT_MUTED}">AUTOR</text>
-    <text x="826" y="228" fill="{TEXT_SEC}">Pedro Moreira de Souza</text>
+    <!-- Right-side compact stats -->
+    <line x1="20" y1="648" x2="{rw-20}" y2="648" stroke="{BORDER_DIM}"/>
+    <g class="m" font-size="13">
+      <text x="20" y="676" fill="{TEXT_MUTED}">Repositórios autorais:</text>
+      <text x="{rw-20}" y="676" fill="{TEXT_PRI}" font-weight="700" text-anchor="end">11</text>
+
+      <text x="20" y="702" fill="{TEXT_MUTED}">Foco atual:</text>
+      <text x="{rw-20}" y="702" fill="{TEXT_PRI}" font-weight="700" text-anchor="end">malware-triage</text>
+
+      <text x="20" y="728" fill="{TEXT_MUTED}">GitHub:</text>
+      <text x="{rw-20}" y="728" fill="{ACCENT}" font-weight="700" text-anchor="end">@PedroM-K</text>
+    </g>
   </g>
 </svg>'''
 
 
-def build_section_bar(index: str, title: str, right_text: str, accent: str = CYAN) -> str:
-    w, h = 1200, 44
+def build_silver_bar(title: str, right_hint: str = "") -> str:
+    w, h = 1200, 40
+    right_el = (
+        f'<text class="m" x="{w-14}" y="25" font-size="12" fill="#2a2a2a" text-anchor="end">{escape(right_hint)}</text>'
+        if right_hint
+        else ""
+    )
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{escape(title)}">
   <title>{escape(title)}</title>
   <defs>
     <style>
-      .mono {{ font-family: {FONT_MONO}; }}
+      .b {{ font-family: {FONT_SANS}; }}
+      .m {{ font-family: {FONT_MONO}; }}
       text {{ white-space: pre; }}
     </style>
+    {SILVER_DEFS}
   </defs>
-  <rect x="0.5" y="4.5" width="{w-1}" height="35" rx="6" fill="#0b111a" stroke="{BORDER}"/>
-  <rect x="1" y="5" width="4" height="34" rx="2" fill="{accent}"/>
-  <text class="mono" x="22" y="27" font-size="13.5" fill="{accent}" font-weight="700" letter-spacing="1.6">{escape(index)} //</text>
-  <text class="mono" x="78" y="27" font-size="13.5" fill="{TEXT_PRI}" font-weight="700" letter-spacing="1.6">{escape(title)}</text>
-  <text class="mono" x="{w-20}" y="26.5" font-size="11.5" fill="{TEXT_MUTED}" text-anchor="end" letter-spacing="1.1">{escape(right_text)}</text>
+  <rect width="{w}" height="{h}" rx="3" fill="url(#silver)"/>
+  <rect x="0" y="{h-1}" width="{w}" height="1" fill="#000000" fill-opacity="0.5"/>
+  <text class="b" x="14" y="26" font-size="16" fill="#060606" font-weight="700">{escape(title)}</text>
+  {right_el}
 </svg>'''
 
 
-def build_contact_btn(label: str, sub: str, accent: str, icon_svg: str, delay: str) -> str:
-    w, h = 292, 74
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{escape(label)}: {escape(sub)}">
+def pixel_grid(pattern: list[str], x0: int, y0: int, cell: int = 4, color: str = ACCENT) -> str:
+    rects = []
+    for r, row in enumerate(pattern):
+        for c, ch in enumerate(row):
+            if ch == "#":
+                rects.append(f'<rect x="{x0 + c*cell}" y="{y0 + r*cell}" width="{cell}" height="{cell}" fill="{color}"/>')
+    return "".join(rects)
+
+
+def build_contact_btn(label: str, pattern: list[str], delay: str) -> str:
+    w, h = 296, 66
+    icon = pixel_grid(pattern, 18, 19, cell=4, color=ACCENT)
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{escape(label)}">
   <title>{escape(label)}</title>
   <defs>
     <style>
-      .sans {{ font-family: {FONT_SANS}; }}
-      .mono {{ font-family: {FONT_MONO}; }}
+      .b {{ font-family: {FONT_SANS}; }}
       text {{ white-space: pre; }}
-      .hop {{ animation: hop 4.8s ease-in-out infinite; }}
-      @keyframes hop {{ 0%, 14%, 100% {{ transform: translateY(0); }} 7% {{ transform: translateY(-4px); }} }}
+      .hop {{ animation: hop 5s ease-in-out infinite; }}
+      @keyframes hop {{ 0%, 12%, 100% {{ transform: none; }} 6% {{ transform: translateY(-5px); }} }}
       @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}
     </style>
   </defs>
-  <rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="8" fill="{BG_PANEL}" stroke="{BORDER}"/>
-  <rect x="1" y="1" width="3.5" height="{h-2}" rx="2" fill="{accent}" opacity="0.9"/>
-  <rect x="18" y="17" width="40" height="40" rx="8" fill="{BG_INSET}" stroke="{accent}" stroke-opacity="0.4"/>
+  <rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" fill="{BG_CARD}" stroke="{BORDER}"/>
   <g class="hop" style="animation-delay:{delay}">
-    {icon_svg}
+    {icon}
   </g>
-  <text class="sans" x="72" y="34" font-size="15.5" font-weight="700" fill="{TEXT_PRI}">{escape(label)}</text>
-  <text class="mono" x="72" y="53" font-size="11.5" fill="{TEXT_MUTED}">{escape(sub)}</text>
+  <text class="b" x="62" y="39" font-size="16.5" fill="{TEXT_PRI}" font-weight="700">{escape(label)}</text>
 </svg>'''
 
 
-def build_arsenal() -> str:
-    w, h = 1200, 224
-    items = [
-        ("PY", "Python", "Análise estática, FastAPI & CLI", CYAN),
-        ("TS", "TypeScript", "Full-stack tipado & bots", SKY),
-        ("RX", "React + Vite", "Interfaces reativas & UI", CYAN),
-        ("JV", "Java / Spring", "APIs REST & Spring Boot", AMBER),
-        ("ND", "Node.js", "Back-end, Express & WS", EMERALD),
-        ("PG", "PostgreSQL", "Supabase, Auth & Realtime", EMERALD),
-        ("DK", "Docker & Git", "Containers & versionamento", SKY),
-        ("YR", "Segurança", "YARA-X, análise PE & triagem", ROSE),
-    ]
-    cards = []
-    card_w, card_h = 276, 90
-    gap_x, gap_y = 18, 16
-    start_x, start_y = 21, 18
-    for idx, (code, name, desc, color) in enumerate(items):
-        col = idx % 4
-        row = idx // 4
-        x = start_x + col * (card_w + gap_x)
-        y = start_y + row * (card_h + gap_y)
-        cards.append(
-            f'<g transform="translate({x}, {y})">'
-            f'<rect x="0.5" y="0.5" width="{card_w-1}" height="{card_h-1}" rx="8" fill="{BG_INSET}" stroke="{BORDER}"/>'
-            f'<rect x="14" y="18" width="42" height="42" rx="7" fill="{BG_PANEL}" stroke="{color}" stroke-opacity="0.55"/>'
-            f'<text class="mono" x="35" y="44" font-size="14" font-weight="700" fill="{color}" text-anchor="middle">{code}</text>'
-            f'<text class="sans" x="68" y="37" font-size="15.5" font-weight="700" fill="{TEXT_PRI}">{escape(name)}</text>'
-            f'<text class="sans" x="68" y="57" font-size="12" fill="{TEXT_SEC}">{escape(desc)}</text>'
-            f'<rect x="14" y="74" width="248" height="2.5" rx="1.2" fill="#131e2c"/>'
-            f'<rect x="14" y="74" width="88" height="2.5" rx="1.2" fill="{color}" opacity="0.75"/>'
-            f"</g>"
-        )
-
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Arsenal Técnico: Python, TypeScript, React, Java Spring, Node.js, PostgreSQL Supabase, Docker Git e Cibersegurança YARA-X">
-  <title>Arsenal Técnico — Pedro Moreira</title>
+def build_project_row(name: str, desc: str, stack: str) -> str:
+    w, h = 1200, 84
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{escape(name)}: {escape(desc)}">
+  <title>{escape(name)}</title>
   <defs>
     <style>
-      .sans {{ font-family: {FONT_SANS}; }}
-      .mono {{ font-family: {FONT_MONO}; }}
+      .b {{ font-family: {FONT_SANS}; }}
+      .m {{ font-family: {FONT_MONO}; }}
       text {{ white-space: pre; }}
     </style>
   </defs>
-  <rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="10" fill="{BG_PANEL}" stroke="{BORDER}"/>
-  {hud_corners(w, h, EMERALD, 12, 1)}
-  {"".join(cards)}
-</svg>'''
-
-
-def build_project_card(
-    tag: str,
-    title: str,
-    desc: str,
-    pills: list[str],
-    accent: str,
-) -> str:
-    w, h = 1200, 124
-    pills_svg = []
-    px = 28
-    for p in pills:
-        pw = max(66, len(p) * 8 + 22)
-        pills_svg.append(
-            f'<rect x="{px}" y="82" width="{pw}" height="24" rx="4" fill="{BG_INSET}" stroke="{accent}" stroke-opacity="0.4"/>'
-            f'<text class="mono" x="{px + pw/2}" y="98" font-size="11.5" fill="{TEXT_SEC}" text-anchor="middle">{escape(p)}</text>'
-        )
-        px += pw + 10
-
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{escape(title)}: {escape(desc)}">
-  <title>{escape(title)}</title>
-  <defs>
-    <style>
-      .sans {{ font-family: {FONT_SANS}; }}
-      .mono {{ font-family: {FONT_MONO}; }}
-      text {{ white-space: pre; }}
-    </style>
-  </defs>
-  <rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="9" fill="{BG_PANEL}" stroke="{BORDER}"/>
-  <rect x="1" y="1" width="5" height="{h-2}" rx="2.5" fill="{accent}"/>
-
-  <!-- Tag + Title -->
-  <rect x="28" y="18" width="76" height="22" rx="4" fill="{BG_INSET}" stroke="{accent}" stroke-opacity="0.55"/>
-  <text class="mono" x="66" y="33" font-size="11.5" font-weight="700" fill="{accent}" text-anchor="middle">{escape(tag)}</text>
-  <text class="sans" x="118" y="35" font-size="20" font-weight="700" fill="{TEXT_PRI}">{escape(title)}</text>
-
-  <!-- Description -->
-  <text class="sans" x="28" y="65" font-size="14.5" fill="{TEXT_SEC}">{escape(desc)}</text>
-
-  <!-- Tech pills -->
-  {"".join(pills_svg)}
-
-  <!-- Right CTA -->
-  <rect x="1048" y="41" width="124" height="42" rx="6" fill="{BG_INSET}" stroke="{accent}" stroke-opacity="0.55"/>
-  <text class="mono" x="1110" y="66.5" font-size="12.5" font-weight="700" fill="{accent}" text-anchor="middle">ABRIR REPO →</text>
+  <rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" fill="{BG_CARD}" stroke="{BORDER}"/>
+  <rect x="1" y="1" width="4" height="{h-2}" fill="{ACCENT}"/>
+  <text class="m" x="24" y="34" font-size="17" font-weight="700" fill="{TEXT_PRI}">{escape(name)}</text>
+  <text class="b" x="24" y="60" font-size="13.5" fill="{TEXT_SEC}">{escape(desc)}</text>
+  <text class="m" x="{w-64}" y="47" font-size="12.5" fill="{TEXT_MUTED}" text-anchor="end">{escape(stack)}</text>
+  <text class="m" x="{w-24}" y="48" font-size="18" font-weight="700" fill="{ACCENT}" text-anchor="end">→</text>
 </svg>'''
 
 
 def build_footer() -> str:
-    w, h = 1200, 92
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Vamos construir algo juntos? Entre em contato: pedromoreiralonga999@gmail.com">
+    w, h = 1200, 210
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Vamos construir algo. Contato: pedromoreiralonga999@gmail.com">
   <title>Contato — Pedro Moreira de Souza</title>
   <defs>
     <style>
-      .sans {{ font-family: {FONT_SANS}; }}
-      .mono {{ font-family: {FONT_MONO}; }}
+      .b {{ font-family: {FONT_SANS}; }}
+      .m {{ font-family: {FONT_MONO}; }}
+      .s {{ font-family: Georgia, 'Times New Roman', serif; }}
       text {{ white-space: pre; }}
       .blink {{ animation: blink 1.1s steps(1) infinite; }}
       @keyframes blink {{ 0%, 49% {{ opacity: 1; }} 50%, 100% {{ opacity: 0; }} }}
       @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}
     </style>
   </defs>
-  <rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="10" fill="#090e16" stroke="{BORDER_HI}"/>
-  {hud_corners(w, h, CYAN, 12, 1)}
-
-  <text class="mono" x="34" y="38" font-size="15.5" font-weight="700" fill="{TEXT_PRI}" letter-spacing="1.2">&gt; VAMOS CONSTRUIR ALGO JUNTOS?<tspan class="blink" fill="{CYAN}">_</tspan></text>
-  <text class="mono" x="34" y="64" font-size="13.5" fill="{CYAN}">pedromoreiralonga999@gmail.com</text>
-
-  <text class="mono" x="{w-34}" y="42" font-size="12" fill="{TEXT_SEC}" text-anchor="end">github.com/PedroM-K</text>
-  <text class="mono" x="{w-34}" y="64" font-size="11.5" fill="{TEXT_MUTED}" text-anchor="end">© 2026 Pedro Moreira de Souza</text>
+  <rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="6" fill="#0d0d0d" stroke="{BORDER}"/>
+  <text class="s" x="48" y="84" font-size="44" fill="#f4f6f8">Vamos construir algo.</text>
+  <rect class="blink" x="478" y="48" width="6" height="40" fill="{ACCENT}"/>
+  <text class="m" x="48" y="130" font-size="17" fill="{TEXT_PRI}" font-weight="700">pedromoreiralonga999@gmail.com  →</text>
+  <line x1="48" y1="158" x2="{w-48}" y2="158" stroke="{BORDER_DIM}"/>
+  <text class="m" x="48" y="186" font-size="12.5" fill="{TEXT_MUTED}">Pedro Moreira de Souza  ·  Engenharia de Software  ·  github.com/PedroM-K</text>
+  <text class="m" x="{w-48}" y="186" font-size="12.5" fill="{TEXT_MUTED}" text-anchor="end">© 2026</text>
 </svg>'''
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Gera os SVGs do perfil GitHub PedroM-K.")
+    parser.add_argument("--photo", type=Path, default=None, help="Foto opcional para dithering 1-bit no card de perfil.")
+    args = parser.parse_args()
+
+    if args.photo and args.photo.exists():
+        artwork_b64 = bayer_dither_to_png_b64(Image.open(args.photo), size=128, is_photo=True)
+        print(f"Usando foto customizada (dither 1-bit): {args.photo}")
+    else:
+        artwork_b64 = render_icosahedron_artwork(size=128)
+
+    # 7x7 pixel art icons (crisp 4px grid = 28x28)
+    icon_mail = [
+        "#######",
+        "##...##",
+        "#.#.#.#",
+        "#..#..#",
+        "#.....#",
+        "#.....#",
+        "#######",
+    ]
+    icon_linkedin = [
+        "##.....",
+        "##.....",
+        ".......",
+        "##.####",
+        "##.#..#",
+        "##.#..#",
+        "##.#..#",
+    ]
+    icon_repos = [
+        "###....",
+        "#######",
+        "#.....#",
+        "#.##..#",
+        "#.....#",
+        "#.....#",
+        "#######",
+    ]
+    icon_stars = [
+        "...#...",
+        "..###..",
+        "#######",
+        ".#####.",
+        "..###..",
+        ".##.##.",
+        "#.....#",
+    ]
+
     files: dict[str, str] = {
         "banner.svg": build_banner(),
-        "profile.svg": build_profile(),
-        "bar-contact.svg": build_section_bar("01", "CONTATO & LINKS", "CANAL DIRETO", CYAN),
-        "contact-1.svg": build_contact_btn(
-            "E-mail",
-            "pedromoreiralonga999",
-            CYAN,
-            f'<rect x="28" y="29" width="20" height="14" rx="2" fill="none" stroke="{CYAN}" stroke-width="1.8"/>'
-            f'<path d="M29 31 L38 38 L47 31" fill="none" stroke="{CYAN}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
-            "0.0s",
-        ),
-        "contact-2.svg": build_contact_btn(
-            "LinkedIn",
-            "/in/pedro-moreira",
-            SKY,
-            f'<rect x="28" y="27" width="20" height="20" rx="3" fill="none" stroke="{SKY}" stroke-width="1.8"/>'
-            f'<text class="sans" x="38" y="42" font-size="12" font-weight="800" fill="{SKY}" text-anchor="middle">in</text>',
-            "0.4s",
-        ),
-        "contact-3.svg": build_contact_btn(
-            "Repositórios",
-            "Projetos autorais",
-            EMERALD,
-            f'<path d="M32 31 L27 37 L32 43 M44 31 L49 37 L44 43 M40 29 L36 45" fill="none" stroke="{EMERALD}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
-            "0.8s",
-        ),
-        "contact-4.svg": build_contact_btn(
-            "Favoritos",
-            "Stars no GitHub",
-            AMBER,
-            f'<polygon points="38,27 41,33.5 48,34.4 42.8,39.2 44.2,46 38,42.6 31.8,46 33.2,39.2 28,34.4 35,33.5" fill="none" stroke="{AMBER}" stroke-width="1.7" stroke-linejoin="round"/>',
-            "1.2s",
-        ),
-        "bar-arsenal.svg": build_section_bar("02", "ARSENAL TÉCNICO", "STACKS & FERRAMENTAS", EMERALD),
-        "arsenal.svg": build_arsenal(),
-        "bar-projects.svg": build_section_bar("03", "PROJETOS EM DESTAQUE", "CLIQUE PARA ABRIR O REPOSITÓRIO", AMBER),
-        "proj-malware-triage.svg": build_project_card(
-            "SEC-01",
+        "profile.svg": build_profile(artwork_b64),
+        "bar-contact.svg": build_silver_bar("Contato & Links"),
+        "contact-1.svg": build_contact_btn("Enviar E-mail", icon_mail, "0.00s"),
+        "contact-2.svg": build_contact_btn("LinkedIn", icon_linkedin, "0.35s"),
+        "contact-3.svg": build_contact_btn("Ver Repositórios", icon_repos, "0.70s"),
+        "contact-4.svg": build_contact_btn("Ver Favoritos", icon_stars, "1.05s"),
+        "bar-projects.svg": build_silver_bar("Projetos em Destaque", "repositórios públicos"),
+        "lab-malware-triage.svg": build_project_row(
             "malware-triage",
-            "Workstation de triagem estática de malware e análise binária (PE, ZIP/JAR, scripts e regras YARA-X).",
-            ["Python", "FastAPI", "YARA-X", "Docker"],
-            AMBER,
+            "Workstation de triagem estática de malware e análise binária (PE, ZIP/JAR, scripts e YARA-X).",
+            "Python · FastAPI · YARA-X · Docker",
         ),
-        "proj-codice-online.svg": build_project_card(
-            "WEB-02",
+        "lab-codice-online.svg": build_project_row(
             "codice-do-aventureiro-online",
-            "Grimório e ficha digital interativa em tempo real para D&D 5.5e (SRD 5.2) com modo Mestre e Jogadores.",
-            ["TypeScript", "React", "Supabase", "Tailwind"],
-            CYAN,
+            "Grimório e ficha digital interativa em tempo real para D&D 5.5e (SRD 5.2), modo Mestre e Jogadores.",
+            "TypeScript · React · Supabase",
         ),
-        "proj-music-discord.svg": build_project_card(
-            "BOT-03",
+        "lab-music-discord.svg": build_project_row(
             "music-discord",
             "Bot de música para Discord com painel web em tempo real, reprodução de trechos exatos e persistência.",
-            ["TypeScript", "Discord.js", "WebSockets", "Supabase"],
-            EMERALD,
+            "TypeScript · Discord.js · WebSockets",
         ),
-        "proj-shadowrun-cloud.svg": build_project_card(
-            "APP-04",
+        "lab-shadowrun-cloud.svg": build_project_row(
             "Shadowrun-Anarchy-Cloud",
             "Gerenciador de fichas de Shadowrun: Anarchy com contas na nuvem, campanhas por convite e app desktop.",
-            ["JavaScript", "Electron", "Supabase", "PWA"],
-            VIOLET,
+            "JavaScript · Electron · Supabase",
         ),
         "footer.svg": build_footer(),
     }
+
+    # Remove old unused SVGs from previous version
+    for old in ASSETS.glob("*.svg"):
+        if old.name not in files:
+            old.unlink()
 
     for name, content in files.items():
         (ASSETS / name).write_text(content, encoding="utf-8", newline="\n")
