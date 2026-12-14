@@ -20,4 +20,4 @@
   <a href="https://github.com/PedroM-K/Shadowrun-Anarchy-Cloud"><img src="assets/lab-shadowrun-cloud.svg?v=3" width="100%" alt="Shadowrun-Anarchy-Cloud: Gerenciador de fichas de Shadowrun: Anarchy com contas na nuvem e app desktop."></a>
 </p>
 
-<a href="mailto:pedromoreiralonga999@gmail.com"><img src="assets/footer.svg?v=3" width="100%" alt="Vamos construir algo. Contato: pedromoreiralonga999@gmail.com"></a>
+<a href="mailto:pedromoreiralonga999@gmail.com"><img src="assets/footer.svg?v=4" width="100%" alt="Vamos fazer algo juntos. Contato: pedromoreiralonga999@gmail.com"></a>

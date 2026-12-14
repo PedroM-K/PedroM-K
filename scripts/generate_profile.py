@@ -743,9 +743,83 @@ def build_activity(contrib_path: Path) -> str:
 </svg>'''
 
 
-def build_footer() -> str:
-    w, h = 1200, 210
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Vamos construir algo. Contato: pedromoreiralonga999@gmail.com">
+def render_binary_stipple_wolf(wolf_path: Path, box_w: int = 720, box_h: int = 440) -> str:
+    """Converts the high-contrast wolf engraving into a luminous green binary (1/0) stippled PNG with transparency."""
+    src = Image.open(wolf_path).convert("L")
+    # Crop tight around non-black bounding box with small padding
+    bbox = src.point(lambda p: 255 if p > 35 else 0).getbbox()
+    if bbox:
+        src = src.crop(bbox)
+
+    # Fit inside box_w x box_h preserving aspect ratio
+    src.thumbnail((box_w, box_h), Image.Resampling.LANCZOS)
+    sw, sh = src.size
+    ox = (box_w - sw) // 2
+    oy = (box_h - sh) // 2
+
+    canvas = Image.new("RGBA", (box_w, box_h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(canvas)
+    px = src.load()
+    font = load_font("consolab.ttf", 7)
+
+    # Sample on a tight 5x6 grid so every fur contour reads sharply as tiny '1' and '0' bits
+    step_x, step_y = 5, 6
+    for row_i, y in enumerate(range(0, sh, step_y)):
+        for col_i, x in enumerate(range(0, sw, step_x)):
+            v = px[x, y]
+            if v > 48:
+                # Diagonal gradient from mint-white (top-left head) -> emerald -> deep green (bottom-right tail/paws)
+                t = ((x / max(1, sw)) * 0.65 + (y / max(1, sh)) * 0.35)
+                r = int(218 * (1 - t) + 22 * t)
+                g = int(252 * (1 - t) + 197 * t)
+                b = int(231 * (1 - t) + 94 * t)
+                alpha = int(min(255, max(75, v * 1.15)))
+                bit = "1" if ((row_i * 31 + col_i * 17 + (row_i ^ col_i)) % 5) in (0, 2, 3) else "0"
+                draw.text((ox + x, oy + y), bit, fill=(r, g, b, alpha), font=font)
+
+    buf = io.BytesIO()
+    canvas.save(buf, format="PNG", optimize=True)
+    return base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def build_footer(wolf_b64: str) -> str:
+    w, h = 1200, 500
+    # Dense PCB-style circuit traces in deep emerald & charcoal
+    traces = [
+        ("M0 36 L146 36 L192 82 L396 82 L442 36 L680 36", "#1d3826", 1.2, 7.2, "-1.5s"),
+        ("M0 78 L98 78 L142 122 L310 122", "#22452f", 1.2, 5.8, "-3.1s"),
+        ("M0 132 L212 132 L264 80 L488 80 L542 134 L742 134", "#192d20", 1.2, 8.4, "-4.4s"),
+        ("M0 398 L168 398 L216 350 L446 350 L494 398 L720 398", "#1d3826", 1.2, 7.6, "-2.0s"),
+        ("M0 448 L268 448 L314 402 L580 402", "#22452f", 1.2, 6.4, "-0.9s"),
+        ("M1200 44 L1030 44 L978 96 L790 96", "#22452f", 1.2, 6.8, "-2.8s"),
+        ("M1200 118 L1088 118 L1036 170 L892 170", "#1a3022", 1.2, 5.5, "-1.2s"),
+        ("M1200 434 L1018 434 L966 382 L764 382", "#1d3826", 1.2, 7.1, "-3.9s"),
+    ]
+    traces_svg = []
+    for path, stroke, sw, dur, begin in traces:
+        end_xy = path.split("L")[-1].strip().split()
+        traces_svg.append(
+            f'<path d="{path}" fill="none" stroke="{stroke}" stroke-width="{sw}"/>'
+            f'<circle cx="{end_xy[0]}" cy="{end_xy[1]}" r="3.4" fill="#0a0e0b" stroke="{stroke}" stroke-width="1.3"/>'
+            f'<circle r="2.5" fill="#86efac">'
+            f'<animateMotion dur="{dur}s" begin="{begin}" repeatCount="indefinite" path="{path}"/>'
+            f"</circle>"
+        )
+
+    vias = []
+    for x0, y0, n, dx, dy in [
+        (760, 48, 4, 11, -7),
+        (610, 116, 4, 11, -7),
+        (560, 418, 4, 11, -7),
+        (586, 434, 4, 11, -7),
+        (672, 162, 4, 10, 7),
+    ]:
+        for i in range(n):
+            vias.append(
+                f'<circle cx="{x0 + i*dx}" cy="{y0 + i*dy}" r="3.2" fill="none" stroke="#3c664a" stroke-width="1.1" opacity="0.65"/>'
+            )
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Vamos construir algo juntos. Contato: pedromoreiralonga999@gmail.com">
   <title>Contato — Pedro Moreira de Souza</title>
   <defs>
     <style>
@@ -757,14 +831,44 @@ def build_footer() -> str:
       @keyframes blink {{ 0%, 49% {{ opacity: 1; }} 50%, 100% {{ opacity: 0; }} }}
       @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}
     </style>
+    <radialGradient id="wolfGlow" cx="68%" cy="52%" r="42%">
+      <stop offset="0" stop-color="#16a34a" stop-opacity="0.16"/>
+      <stop offset="65%" stop-color="#14532d" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#0a0e0b" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="clipFooter"><rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="8"/></clipPath>
   </defs>
-  <rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="6" fill="#0a0e0b" stroke="{BORDER}"/>
-  <text class="s" x="48" y="84" font-size="44" fill="#e8f2ea">Vamos construir algo.</text>
-  <rect class="blink" x="478" y="48" width="6" height="40" fill="{ACCENT}"/>
-  <text class="m" x="48" y="130" font-size="17" fill="{ACCENT}" font-weight="700">pedromoreiralonga999@gmail.com  →</text>
-  <line x1="48" y1="158" x2="{w-48}" y2="158" stroke="{BORDER_DIM}"/>
-  <text class="m" x="48" y="186" font-size="12.5" fill="{TEXT_MUTED}">Pedro Moreira de Souza  ·  Engenharia de Software  ·  github.com/PedroM-K</text>
-  <text class="m" x="{w-48}" y="186" font-size="12.5" fill="{TEXT_MUTED}" text-anchor="end">© 2026</text>
+
+  <g clip-path="url(#clipFooter)">
+    <rect width="{w}" height="{h}" fill="#0a0e0b"/>
+    <rect width="{w}" height="{h}" fill="url(#wolfGlow)"/>
+
+    <!-- Subtle horizontal PCB bus lines -->
+    <g stroke="#131c15" stroke-width="1">
+      <line x1="0" y1="56" x2="{w}" y2="56"/>
+      <line x1="0" y1="164" x2="{w}" y2="164"/>
+      <line x1="0" y1="336" x2="{w}" y2="336"/>
+      <line x1="0" y1="422" x2="{w}" y2="422"/>
+    </g>
+
+    {"".join(traces_svg)}
+    {"".join(vias)}
+
+    <!-- Right-side luminous green binary-stippled wolf -->
+    <image x="456" y="34" width="720" height="440" href="data:image/png;base64,{wolf_b64}"/>
+
+    <!-- Left-side editorial CTA typography -->
+    <text class="m" x="58" y="142" font-size="13.5" font-weight="700" fill="{ACCENT}" letter-spacing="2.6">ENTRE EM CONTATO</text>
+
+    <text class="s" x="56" y="218" font-size="60" font-weight="700" fill="#f0fdf4">Vamos fazer</text>
+    <text class="s" x="56" y="286" font-size="60" font-weight="700" fill="#f0fdf4">algo juntos.</text>
+    <rect class="blink" x="424" y="242" width="6" height="48" fill="{ACCENT}"/>
+
+    <text class="m" x="58" y="344" font-size="17" fill="#e8f2ea" font-weight="700">pedromoreiralonga999@gmail.com  →</text>
+
+    <text class="m" x="58" y="458" font-size="13" fill="{TEXT_MUTED}">Pedro Moreira de Souza   ·   Brasil   ·   github.com/PedroM-K</text>
+  </g>
+  <rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="8" fill="none" stroke="#47634f" stroke-opacity="0.7"/>
 </svg>'''
 
 
@@ -772,6 +876,7 @@ def main() -> None:
     avatar_path = ASSETS / "avatar.png"
     artwork_b64 = render_binary_dither_mascot(avatar_path, size=434)
     contrib_path = ROOT / "scripts" / "contributions.json"
+    wolf_b64 = render_binary_stipple_wolf(ROOT / "scripts" / "wolf_source.jpg", box_w=720, box_h=440)
 
     icon_mail = [
         "#######",
@@ -840,7 +945,7 @@ def main() -> None:
             "Gerenciador de fichas de Shadowrun: Anarchy com contas na nuvem, campanhas por convite e app desktop.",
             "JavaScript · Electron · Supabase",
         ),
-        "footer.svg": build_footer(),
+        "footer.svg": build_footer(wolf_b64),
     }
 
     for name, content in files.items():
