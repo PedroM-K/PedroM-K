@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 266" width="1200" height="266" role="img" aria-label="Sobre Pedro Moreira de Souza: estudante de Engenharia de Software focado em cibersegurança, análise estática de arquivos e desenvolvimento web.">
+  <title>Sobre Mim — Pedro Moreira de Souza</title>
+  <defs>
+    <style>
+      .sans { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', 'Courier New', monospace; }
+      text { white-space: pre; }
+      .pulse { animation: pulse 2.2s ease-in-out infinite; }
+      @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+    </style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="1199" height="265" rx="10" fill="#0d131d" stroke="#1e2d3d"/>
+  <g fill="none" stroke="#22d3ee" stroke-width="1.6" stroke-linecap="square" opacity="0.85"><path d="M1 13 L1 1 L13 1"/><path d="M1187 1 L1199 1 L1199 13"/><path d="M1 253 L1 265 L13 265"/><path d="M1187 265 L1199 265 L1199 253"/></g>
+
+  <!-- Left: About Me -->
+  <text class="mono" x="34" y="38" font-size="12.5" fill="#22d3ee" letter-spacing="1.8">// SOBRE MIM</text>
+  <line x1="34" y1="50" x2="670" y2="50" stroke="#1e2d3d" stroke-width="1"/>
+
+  <text class="sans" x="34" y="84" font-size="16" fill="#eef4fa" font-weight="600">Olá! Sou o Pedro, estudante de Engenharia de Software em busca da</text>
+  <text class="sans" x="34" y="108" font-size="16" fill="#eef4fa" font-weight="600">minha primeira oportunidade na área de tecnologia.</text>
+
+  <text class="sans" x="34" y="144" font-size="14.5" fill="#94a3b8">Aprendo melhor construindo projetos práticos — de ferramentas de triagem</text>
+  <text class="sans" x="34" y="166" font-size="14.5" fill="#94a3b8">estática de malware e análise de arquivos até aplicações web em tempo real</text>
+  <text class="sans" x="34" y="188" font-size="14.5" fill="#94a3b8">e sistemas interativos de RPG criados para jogar com meus amigos.</text>
+
+  <text class="sans" x="34" y="226" font-size="14" fill="#64748b">Foco em entender como sistemas funcionam por baixo dos panos e entregar</text>
+  <text class="sans" x="34" y="246" font-size="14" fill="#64748b">software limpo, seguro e bem estruturado.</text>
+
+  <!-- Right: Telemetry box -->
+  <rect x="704" y="22" width="466" height="222" rx="8" fill="#090e16" stroke="#1e2d3d"/>
+  <rect x="704" y="22" width="466" height="32" rx="8" fill="#111a27"/>
+  <rect x="704" y="42" width="466" height="12" fill="#111a27"/>
+  <line x1="704" y1="54" x2="1170" y2="54" stroke="#1e2d3d"/>
+  <circle cx="724" cy="38" r="4" fill="#10b981" class="pulse"/>
+  <text class="mono" x="738" y="42.5" font-size="12" fill="#eef4fa" letter-spacing="1.4">TELEMETRIA // PERFIL</text>
+
+  <g class="mono" font-size="13">
+    <text x="724" y="84" fill="#64748b">STATUS</text>
+    <text x="826" y="84" fill="#10b981" font-weight="600">● Aberto a oportunidades</text>
+    <line x1="724" y1="97" x2="1150" y2="97" stroke="#1e2d3d" stroke-opacity="0.55"/>
+
+    <text x="724" y="120" fill="#64748b">CURSO</text>
+    <text x="826" y="120" fill="#eef4fa">Engenharia de Software</text>
+    <line x1="724" y1="133" x2="1150" y2="133" stroke="#1e2d3d" stroke-opacity="0.55"/>
+
+    <text x="724" y="156" fill="#64748b">FOCO</text>
+    <text x="826" y="156" fill="#22d3ee">Cibersegurança &amp; Full-Stack</text>
+    <line x1="724" y1="169" x2="1150" y2="169" stroke="#1e2d3d" stroke-opacity="0.55"/>
+
+    <text x="724" y="192" fill="#64748b">STACK</text>
+    <text x="826" y="192" fill="#eef4fa">Python · TS · React · Java</text>
+    <line x1="724" y1="205" x2="1150" y2="205" stroke="#1e2d3d" stroke-opacity="0.55"/>
+
+    <text x="724" y="228" fill="#64748b">AUTOR</text>
+    <text x="826" y="228" fill="#94a3b8">Pedro Moreira de Souza</text>
+  </g>
+</svg>

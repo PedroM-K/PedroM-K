@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 310" width="1200" height="310" role="img" aria-label="Pedro Moreira de Souza — Engenharia de Software, Cibersegurança e Desenvolvimento Full-Stack">
+  <title>Pedro Moreira de Souza — Engenharia de Software &amp; Cibersegurança</title>
+  <defs>
+    <style>
+      .sans { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', 'Courier New', monospace; }
+      text { white-space: pre; }
+      .pulse { animation: pulse 2.4s ease-in-out infinite; }
+      .marquee { animation: marquee 28s linear infinite; }
+      .sheen { animation: sheen 5.5s ease-in-out infinite; }
+      @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+      @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-1640px); } }
+      @keyframes sheen { 0%, 60% { transform: translateX(-420px); } 100% { transform: translateX(1100px); } }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+    </style>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070b11"/>
+      <stop offset="50%" stop-color="#0c1320"/>
+      <stop offset="100%" stop-color="#080d14"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.14"/>
+      <stop offset="55%" stop-color="#10b981" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#080c12" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="titleGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#d8f6ff"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="sheenGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#182636" stroke-width="0.8" stroke-opacity="0.45"/>
+    </pattern>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#000000" fill-opacity="0.22"/>
+    </pattern>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="clipAll"><rect x="0.5" y="0.5" width="1199" height="309" rx="10"/></clipPath>
+    <clipPath id="clipMarquee"><rect x="20" y="268" width="1160" height="42"/></clipPath>
+    <clipPath id="clipTitle"><rect x="260" y="88" width="680" height="86"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#clipAll)">
+    <rect width="1200" height="310" fill="url(#bg)"/>
+    <rect width="1200" height="310" fill="url(#grid)"/>
+    <rect width="1200" height="310" fill="url(#halo)"/>
+    <rect width="1200" height="310" fill="url(#scan)"/>
+
+    <!-- Top telemetry strip -->
+    <rect x="0" y="0" width="1200" height="38" fill="#0a1019" fill-opacity="0.92"/>
+    <line x1="0" y1="38" x2="1200" y2="38" stroke="#1e2d3d" stroke-width="1"/>
+    <circle cx="28" cy="19" r="4.5" fill="#10b981" class="pulse"/>
+    <text class="mono" x="44" y="23.5" font-size="12.5" fill="#10b981" letter-spacing="1.4">SYS.ONLINE // PEDROM-K</text>
+    <text class="mono" x="1176" y="23.5" font-size="12" fill="#64748b" text-anchor="end" letter-spacing="1.2">ENGENHARIA DE SOFTWARE · CIBERSEGURANÇA · BR</text>
+
+    <!-- Circuit traces & animated packets -->
+    <path d="M0 92 L120 92 L162 134 L276 134" fill="none" stroke="#22d3ee" stroke-opacity="0.22" stroke-width="1.5"/><circle cx="276" cy="134" r="3" fill="#22d3ee" fill-opacity="0.45"/><circle r="2.8" fill="#22d3ee" filter="url(#glow)"><animateMotion dur="5.2s" begin="-1.1s" repeatCount="indefinite" path="M0 92 L120 92 L162 134 L276 134"/></circle><path d="M0 156 L88 156 L124 192 L248 192" fill="none" stroke="#10b981" stroke-opacity="0.22" stroke-width="1.5"/><circle cx="248" cy="192" r="3" fill="#10b981" fill-opacity="0.45"/><circle r="2.8" fill="#10b981" filter="url(#glow)"><animateMotion dur="6.4s" begin="-3.2s" repeatCount="indefinite" path="M0 156 L88 156 L124 192 L248 192"/></circle><path d="M0 218 L142 218 L178 182 L222 182" fill="none" stroke="#22d3ee" stroke-opacity="0.22" stroke-width="1.5"/><circle cx="222" cy="182" r="3" fill="#22d3ee" fill-opacity="0.45"/><circle r="2.8" fill="#22d3ee" filter="url(#glow)"><animateMotion dur="4.8s" begin="-2.0s" repeatCount="indefinite" path="M0 218 L142 218 L178 182 L222 182"/></circle><path d="M1200 92 L1080 92 L1038 134 L924 134" fill="none" stroke="#22d3ee" stroke-opacity="0.22" stroke-width="1.5"/><circle cx="924" cy="134" r="3" fill="#22d3ee" fill-opacity="0.45"/><circle r="2.8" fill="#22d3ee" filter="url(#glow)"><animateMotion dur="5.6s" begin="-0.8s" repeatCount="indefinite" path="M1200 92 L1080 92 L1038 134 L924 134"/></circle><path d="M1200 156 L1112 156 L1076 192 L952 192" fill="none" stroke="#10b981" stroke-opacity="0.22" stroke-width="1.5"/><circle cx="952" cy="192" r="3" fill="#10b981" fill-opacity="0.45"/><circle r="2.8" fill="#10b981" filter="url(#glow)"><animateMotion dur="6.1s" begin="-4.0s" repeatCount="indefinite" path="M1200 156 L1112 156 L1076 192 L952 192"/></circle><path d="M1200 218 L1058 218 L1022 182 L978 182" fill="none" stroke="#22d3ee" stroke-opacity="0.22" stroke-width="1.5"/><circle cx="978" cy="182" r="3" fill="#22d3ee" fill-opacity="0.45"/><circle r="2.8" fill="#22d3ee" filter="url(#glow)"><animateMotion dur="4.9s" begin="-1.7s" repeatCount="indefinite" path="M1200 218 L1058 218 L1022 182 L978 182"/></circle>
+
+    <!-- Center hero title -->
+    <text class="mono" x="600" y="90" font-size="12.5" fill="#22d3ee" text-anchor="middle" letter-spacing="3.5" opacity="0.9">PORTFÓLIO &amp; LABORATÓRIO TÉCNICO</text>
+    <g clip-path="url(#clipTitle)">
+      <text class="sans" x="600" y="154" font-size="62" font-weight="800" fill="url(#titleGrad)" text-anchor="middle" letter-spacing="5">PEDRO MOREIRA</text>
+      <g transform="skewX(-20)">
+        <rect class="sheen" x="260" y="92" width="140" height="78" fill="url(#sheenGrad)"/>
+      </g>
+    </g>
+
+    <!-- Subtitle -->
+    <text class="sans" x="600" y="194" font-size="17" fill="#94a3b8" text-anchor="middle">Construindo ferramentas de cibersegurança, aplicações web e sistemas interativos do zero</text>
+
+    <!-- Status chips -->
+    <g transform="translate(332, 214)">
+      <rect x="0" y="0" width="166" height="28" rx="4" fill="#0d1b26" stroke="#22d3ee" stroke-opacity="0.45"/>
+      <text class="mono" x="83" y="18.5" font-size="11.5" fill="#22d3ee" text-anchor="middle">CIBERSEGURANÇA</text>
+      <rect x="180" y="0" width="168" height="28" rx="4" fill="#0d1f1a" stroke="#10b981" stroke-opacity="0.45"/>
+      <text class="mono" x="264" y="18.5" font-size="11.5" fill="#10b981" text-anchor="middle">FULL-STACK DEV</text>
+      <rect x="362" y="0" width="174" height="28" rx="4" fill="#171326" stroke="#a78bfa" stroke-opacity="0.45"/>
+      <text class="mono" x="449" y="18.5" font-size="11.5" fill="#a78bfa" text-anchor="middle">SISTEMAS DE RPG</text>
+    </g>
+
+    <!-- Bottom marquee bar -->
+    <rect x="0" y="268" width="1200" height="42" fill="#090e16"/>
+    <line x1="0" y1="268" x2="1200" y2="268" stroke="#2a4158" stroke-width="1"/>
+    <g clip-path="url(#clipMarquee)">
+      <g class="marquee">
+        <text class="mono" x="24" y="294" font-size="13" fill="#94a3b8" letter-spacing="0.8">CIBERSEGURANÇA &amp; ANÁLISE ESTÁTICA   +   ENGENHARIA DE SOFTWARE   +   PYTHON · TYPESCRIPT · REACT · JAVA · SUPABASE · DOCKER   +   ABERTO A OPORTUNIDADES EM TECH   +   MALWARE TRIAGE · CÓDICE DO AVENTUREIRO · MUSIC DISCORD   +   CIBERSEGURANÇA &amp; ANÁLISE ESTÁTICA   +   ENGENHARIA DE SOFTWARE   +   PYTHON · TYPESCRIPT · REACT · JAVA · SUPABASE · DOCKER   +   ABERTO A OPORTUNIDADES EM TECH   +   MALWARE TRIAGE · CÓDICE DO AVENTUREIRO · MUSIC DISCORD   +   </text>
+      </g>
+    </g>
+  </g>
+
+  <rect x="0.5" y="0.5" width="1199" height="309" rx="10" fill="none" stroke="#2a4158"/>
+  <g fill="none" stroke="#22d3ee" stroke-width="1.6" stroke-linecap="square" opacity="0.85"><path d="M1 15 L1 1 L15 1"/><path d="M1185 1 L1199 1 L1199 15"/><path d="M1 295 L1 309 L15 309"/><path d="M1185 309 L1199 309 L1199 295"/></g>
+</svg>

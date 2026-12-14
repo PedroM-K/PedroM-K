@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 292 74" width="292" height="74" role="img" aria-label="Repositórios: Projetos autorais">
+  <title>Repositórios</title>
+  <defs>
+    <style>
+      .sans { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', 'Courier New', monospace; }
+      text { white-space: pre; }
+      .hop { animation: hop 4.8s ease-in-out infinite; }
+      @keyframes hop { 0%, 14%, 100% { transform: translateY(0); } 7% { transform: translateY(-4px); } }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+    </style>
+  </defs>
+  <rect x="0.5" y="0.5" width="291" height="73" rx="8" fill="#0d131d" stroke="#1e2d3d"/>
+  <rect x="1" y="1" width="3.5" height="72" rx="2" fill="#10b981" opacity="0.9"/>
+  <rect x="18" y="17" width="40" height="40" rx="8" fill="#090e16" stroke="#10b981" stroke-opacity="0.4"/>
+  <g class="hop" style="animation-delay:0.8s">
+    <path d="M32 31 L27 37 L32 43 M44 31 L49 37 L44 43 M40 29 L36 45" fill="none" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text class="sans" x="72" y="34" font-size="15.5" font-weight="700" fill="#eef4fa">Repositórios</text>
+  <text class="mono" x="72" y="53" font-size="11.5" fill="#64748b">Projetos autorais</text>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 292 74" width="292" height="74" role="img" aria-label="E-mail: pedromoreiralonga999">
+  <title>E-mail</title>
+  <defs>
+    <style>
+      .sans { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', 'Courier New', monospace; }
+      text { white-space: pre; }
+      .hop { animation: hop 4.8s ease-in-out infinite; }
+      @keyframes hop { 0%, 14%, 100% { transform: translateY(0); } 7% { transform: translateY(-4px); } }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+    </style>
+  </defs>
+  <rect x="0.5" y="0.5" width="291" height="73" rx="8" fill="#0d131d" stroke="#1e2d3d"/>
+  <rect x="1" y="1" width="3.5" height="72" rx="2" fill="#22d3ee" opacity="0.9"/>
+  <rect x="18" y="17" width="40" height="40" rx="8" fill="#090e16" stroke="#22d3ee" stroke-opacity="0.4"/>
+  <g class="hop" style="animation-delay:0.0s">
+    <rect x="28" y="29" width="20" height="14" rx="2" fill="none" stroke="#22d3ee" stroke-width="1.8"/><path d="M29 31 L38 38 L47 31" fill="none" stroke="#22d3ee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text class="sans" x="72" y="34" font-size="15.5" font-weight="700" fill="#eef4fa">E-mail</text>
+  <text class="mono" x="72" y="53" font-size="11.5" fill="#64748b">pedromoreiralonga999</text>
+</svg>
