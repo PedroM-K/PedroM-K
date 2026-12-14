@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 34" width="1200" height="34" role="img" aria-label="PROJETOS EM DESTAQUE">
+  <title>PROJETOS EM DESTAQUE</title>
+  <defs>
+    <style>
+      .mono { font-family: 'Consolas', 'Cascadia Code', 'Courier New', monospace; }
+      text { white-space: pre; }
+    </style>
+  </defs>
+  <text class="mono" x="2" y="21" font-size="12" font-weight="700" fill="#4ade80" letter-spacing="1.8">05 / PROJETOS EM DESTAQUE</text>
+  <text class="mono" x="1198" y="21" font-size="11.5" fill="#6b7e70" text-anchor="end">CLIQUE PARA ABRIR NO GITHUB</text>
+  <line x1="0" y1="31" x2="1200" y2="31" stroke="#233026" stroke-width="1"/>
+</svg>

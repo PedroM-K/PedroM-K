@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 294 54" width="294" height="54" role="img" aria-label="LinkedIn: /in/pedro-moreira">
+  <title>LinkedIn</title>
+  <defs>
+    <style>
+      .sans { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: 'Consolas', 'Cascadia Code', 'Courier New', monospace; }
+      text { white-space: pre; }
+    </style>
+  </defs>
+  <rect x="0.5" y="0.5" width="293" height="53" rx="4" fill="#0d120f" stroke="#233026"/>
+  <text class="mono" x="16" y="32" font-size="12" font-weight="700" fill="#4ade80">02</text>
+  <line x1="42" y1="14" x2="42" y2="40" stroke="#233026"/>
+  <text class="sans" x="54" y="26" font-size="14" font-weight="700" fill="#eef5f0">LinkedIn</text>
+  <text class="mono" x="54" y="42" font-size="10.5" fill="#6b7e70">/in/pedro-moreira</text>
+  <text class="mono" x="278" y="33" font-size="14" fill="#4ade80" text-anchor="end">↗</text>
+</svg>

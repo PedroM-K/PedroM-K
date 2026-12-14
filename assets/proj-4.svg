@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 592 152" width="592" height="152" role="img" aria-label="Shadowrun-Anarchy-Cloud: Gerenciador de fichas para Shadowrun: Anarchy com contas na nuvem, campanhas por convite e versão desktop.">
+  <title>Shadowrun-Anarchy-Cloud</title>
+  <defs>
+    <style>
+      .sans { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: 'Consolas', 'Cascadia Code', 'Courier New', monospace; }
+      text { white-space: pre; }
+    </style>
+  </defs>
+  <rect x="0.5" y="0.5" width="591" height="151" rx="4" fill="#0d120f" stroke="#233026"/>
+  <rect x="1" y="1" width="590" height="3" fill="#22c55e" opacity="0.75"/>
+
+  <text class="mono" x="24" y="30" font-size="11" font-weight="700" fill="#4ade80" letter-spacing="1.4">DESKTOP · CLOUD</text>
+  <text class="mono" x="568" y="32" font-size="16" fill="#4ade80" text-anchor="end">↗</text>
+
+  <text class="mono" x="24" y="58" font-size="18" font-weight="700" fill="#eef5f0">Shadowrun-Anarchy-Cloud</text>
+
+  <text class="sans" x="24" y="84" font-size="13.5" fill="#a7baac">Gerenciador de fichas para Shadowrun: Anarchy com contas</text>
+  <text class="sans" x="24" y="103" font-size="13.5" fill="#a7baac">na nuvem, campanhas por convite e versão desktop.</text>
+
+  <line x1="24" y1="120" x2="568" y2="120" stroke="#18211a"/>
+  <text class="mono" x="24" y="139" font-size="11.5" fill="#6b7e70">JavaScript · Electron · Supabase · PWA</text>
+</svg>
