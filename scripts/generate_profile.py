@@ -549,14 +549,29 @@ def build_footer() -> str:
 </svg>'''
 
 
+def encode_avatar_png_b64(img_path: Path, size: int = 434) -> str:
+    """Encodes the avatar image cleanly at display size for embedding in profile.svg."""
+    img = ImageOps.fit(Image.open(img_path).convert("RGB"), (size, size), method=Image.Resampling.LANCZOS)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG", optimize=True)
+    return base64.b64encode(buf.getvalue()).decode("ascii")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Gera os SVGs do perfil GitHub PedroM-K.")
-    parser.add_argument("--photo", type=Path, default=None, help="Foto opcional para dithering 1-bit no card de perfil.")
+    parser.add_argument("--photo", type=Path, default=None, help="Foto opcional para o card de perfil.")
+    parser.add_argument("--dither", action="store_true", help="Aplica dithering 1-bit monocromático na foto.")
     args = parser.parse_args()
 
-    if args.photo and args.photo.exists():
-        artwork_b64 = bayer_dither_to_png_b64(Image.open(args.photo), size=128, is_photo=True)
-        print(f"Usando foto customizada (dither 1-bit): {args.photo}")
+    default_avatar = ASSETS / "avatar.png"
+    target_photo = args.photo if (args.photo and args.photo.exists()) else (default_avatar if default_avatar.exists() else None)
+
+    if target_photo and args.dither:
+        artwork_b64 = bayer_dither_to_png_b64(Image.open(target_photo), size=128, is_photo=True)
+        print(f"Usando imagem (dither 1-bit): {target_photo}")
+    elif target_photo:
+        artwork_b64 = encode_avatar_png_b64(target_photo, size=434)
+        print(f"Usando avatar colorido: {target_photo}")
     else:
         artwork_b64 = render_icosahedron_artwork(size=128)
 
