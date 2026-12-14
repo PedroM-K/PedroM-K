@@ -11,11 +11,11 @@
       @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
     </style>
   </defs>
-  <rect x="0.5" y="0.5" width="1199" height="209" rx="6" fill="#0d0d0d" stroke="#3a3a3a"/>
-  <text class="s" x="48" y="84" font-size="44" fill="#f4f6f8">Vamos construir algo.</text>
-  <rect class="blink" x="478" y="48" width="6" height="40" fill="#ee3a04"/>
-  <text class="m" x="48" y="130" font-size="17" fill="#ececec" font-weight="700">pedromoreiralonga999@gmail.com  →</text>
-  <line x1="48" y1="158" x2="1152" y2="158" stroke="#262626"/>
-  <text class="m" x="48" y="186" font-size="12.5" fill="#8a8a8a">Pedro Moreira de Souza  ·  Engenharia de Software  ·  github.com/PedroM-K</text>
-  <text class="m" x="1152" y="186" font-size="12.5" fill="#8a8a8a" text-anchor="end">© 2026</text>
+  <rect x="0.5" y="0.5" width="1199" height="209" rx="6" fill="#0a0e0b" stroke="#313d34"/>
+  <text class="s" x="48" y="84" font-size="44" fill="#e8f2ea">Vamos construir algo.</text>
+  <rect class="blink" x="478" y="48" width="6" height="40" fill="#4ade80"/>
+  <text class="m" x="48" y="130" font-size="17" fill="#4ade80" font-weight="700">pedromoreiralonga999@gmail.com  →</text>
+  <line x1="48" y1="158" x2="1152" y2="158" stroke="#212a23"/>
+  <text class="m" x="48" y="186" font-size="12.5" fill="#7b8f80">Pedro Moreira de Souza  ·  Engenharia de Software  ·  github.com/PedroM-K</text>
+  <text class="m" x="1152" y="186" font-size="12.5" fill="#7b8f80" text-anchor="end">© 2026</text>
 </svg>

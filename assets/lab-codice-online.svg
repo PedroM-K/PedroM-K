@@ -7,10 +7,10 @@
       text { white-space: pre; }
     </style>
   </defs>
-  <rect x="0.5" y="0.5" width="1199" height="83" fill="#111111" stroke="#3a3a3a"/>
-  <rect x="1" y="1" width="4" height="82" fill="#ee3a04"/>
-  <text class="m" x="24" y="34" font-size="17" font-weight="700" fill="#ececec">codice-do-aventureiro-online</text>
-  <text class="b" x="24" y="60" font-size="13.5" fill="#c6c6c6">Grimório e ficha digital interativa em tempo real para D&amp;D 5.5e (SRD 5.2), modo Mestre e Jogadores.</text>
-  <text class="m" x="1136" y="47" font-size="12.5" fill="#8a8a8a" text-anchor="end">TypeScript · React · Supabase</text>
-  <text class="m" x="1176" y="48" font-size="18" font-weight="700" fill="#ee3a04" text-anchor="end">→</text>
+  <rect x="0.5" y="0.5" width="1199" height="83" fill="#0f1310" stroke="#313d34"/>
+  <rect x="1" y="1" width="4" height="82" fill="#22c55e"/>
+  <text class="m" x="24" y="34" font-size="17" font-weight="700" fill="#e8f2ea">codice-do-aventureiro-online</text>
+  <text class="b" x="24" y="60" font-size="13.5" fill="#b7c9bc">Grimório e ficha digital interativa em tempo real para D&amp;D 5.5e (SRD 5.2), modo Mestre e Jogadores.</text>
+  <text class="m" x="1136" y="47" font-size="12.5" fill="#7b8f80" text-anchor="end">TypeScript · React · Supabase</text>
+  <text class="m" x="1176" y="48" font-size="18" font-weight="700" fill="#4ade80" text-anchor="end">→</text>
 </svg>

@@ -1,18 +1,15 @@
 """
 Gerador de assets SVG para o perfil GitHub de Pedro Moreira de Souza (PedroM-K).
-Estética: matte charcoal, barras metálicas cromadas, tipografia dot-matrix e arte 1-bit dithered.
+Estética: matte charcoal, barras metálicas cromadas, tipografia binária (1 e 0) verde e mascote dithered/binário.
 
 Uso:
   python scripts/generate_profile.py
-  python scripts/generate_profile.py --photo caminho/da/foto.jpg
 """
 
 from __future__ import annotations
 
-import argparse
 import base64
 import io
-import math
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -22,34 +19,35 @@ ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
 ASSETS.mkdir(parents=True, exist_ok=True)
 
-# Palette — Matte Monochrome + Metallic Chrome + Disciplined Accents
-BG_DARK = "#0b0b0b"
-BG_CARD = "#111111"
-BG_CELL_L = "#1b1b1b"
-BG_CELL_R = "#121212"
-BORDER = "#3a3a3a"
-BORDER_DIM = "#262626"
-ACCENT = "#ee3a04"      # Vermilion orange
-ONLINE = "#2dd4bf"      # Crisp teal (status only)
-TEXT_PRI = "#ececec"
-TEXT_SEC = "#c6c6c6"
-TEXT_MUTED = "#8a8a8a"
+# Palette — Matte Monochrome + Cool-Green Brushed Chrome + Phosphor Emerald
+BG_DARK = "#0a0d0b"
+BG_CARD = "#0f1310"
+BG_CELL_L = "#171d18"
+BG_CELL_R = "#101411"
+BORDER = "#313d34"
+BORDER_DIM = "#212a23"
+ACCENT = "#4ade80"       # Crisp phosphor green
+ACCENT_MID = "#22c55e"   # Emerald green
+ACCENT_DIM = "#166534"   # Deep circuit green
+TEXT_PRI = "#e8f2ea"
+TEXT_SEC = "#b7c9bc"
+TEXT_MUTED = "#7b8f80"
 
 FONT_SANS = "Verdana, Geneva, 'DejaVu Sans', Tahoma, sans-serif"
 FONT_MONO = "'Consolas', 'Courier New', Courier, monospace"
 
 SILVER_DEFS = """
     <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="0.46" stop-color="#cacaca"/>
-      <stop offset="0.50" stop-color="#828282"/>
-      <stop offset="0.60" stop-color="#e3e3e3"/>
-      <stop offset="1" stop-color="#9a9a9a"/>
+      <stop offset="0" stop-color="#f2faf4"/>
+      <stop offset="0.46" stop-color="#bfd0c3"/>
+      <stop offset="0.50" stop-color="#76877b"/>
+      <stop offset="0.60" stop-color="#d7e6db"/>
+      <stop offset="1" stop-color="#8b9c90"/>
     </linearGradient>
     <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f8f8f8"/>
-      <stop offset="0.50" stop-color="#d6d6d6"/>
-      <stop offset="1" stop-color="#b0b0b0"/>
+      <stop offset="0" stop-color="#edf7ef"/>
+      <stop offset="0.50" stop-color="#c6d6ca"/>
+      <stop offset="1" stop-color="#9aaea0"/>
     </linearGradient>"""
 
 
@@ -64,11 +62,11 @@ def load_font(name: str, size: int) -> ImageFont.FreeTypeFont:
     return ImageFont.load_default()
 
 
-def generate_dot_matrix_text_mask(text: str, box_w: int, box_h: int, step: int = 5) -> str:
-    """Renders serif display text via Pillow and converts it into a crisp dot-matrix SVG mask."""
+def generate_binary_text_mask(text: str, box_w: int, box_h: int) -> str:
+    """Renders serif display text via Pillow and converts active cells into dense, crisp '1' and '0' bits."""
     img = Image.new("L", (box_w, box_h), 0)
     draw = ImageDraw.Draw(img)
-    font = load_font("georgia.ttf", 122)
+    font = load_font("georgiab.ttf", 128)
     bbox = draw.textbbox((0, 0), text, font=font)
     tw = bbox[2] - bbox[0]
     th = bbox[3] - bbox[1]
@@ -76,147 +74,131 @@ def generate_dot_matrix_text_mask(text: str, box_w: int, box_h: int, step: int =
     ty = (box_h - th) // 2 - bbox[1]
     draw.text((tx, ty), text, fill=255, font=font)
 
-    dots = []
+    bits = []
     px = img.load()
-    r = 1.65
-    for y in range(step // 2, box_h, step):
-        for x in range(step // 2, box_w, step):
+    step_x, step_y = 5, 6
+    for row_idx, y in enumerate(range(3, box_h - 2, step_y)):
+        for col_idx, x in enumerate(range(2, box_w - 2, step_x)):
             val = px[x, y]
-            if val > 95:
-                op = "1" if val > 190 else "0.6"
-                dots.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#ffffff" fill-opacity="{op}"/>')
-    return "".join(dots)
+            if val > 65:
+                bit = "1" if ((row_idx * 31 + col_idx * 17 + (row_idx ^ col_idx)) % 5) in (0, 2, 3) else "0"
+                op = "1" if val > 150 else "0.7"
+                bits.append(
+                    f'<text x="{x}" y="{y+2.5}" font-family="{FONT_MONO}" font-size="6.4" '
+                    f'font-weight="700" fill="#ffffff" fill-opacity="{op}" text-anchor="middle">{bit}</text>'
+                )
+    return "".join(bits)
 
 
-def bayer_dither_to_png_b64(img: Image.Image, size: int = 128, is_photo: bool = False) -> str:
-    """Applies crisp 4x4 Bayer ordered 1-bit dithering and returns base64 PNG."""
+def render_binary_dither_mascot(avatar_path: Path, size: int = 434) -> str:
+    """
+    Transforms the green pixel-art mascot into a tactile Bayer-dithered + binary (1/0)
+    green-and-black editorial print on a dark studio charcoal backdrop, matching lndsmedia's
+    right-column portrait craft.
+    """
+    src_img = ImageOps.fit(Image.open(avatar_path).convert("RGB"), (size, size), method=Image.Resampling.NEAREST)
+    src_px = src_img.load()
+
+    # Canvas: matte dark studio charcoal with subtle green undertone
+    canvas = Image.new("RGB", (size, size), (36, 42, 37))
+    draw = ImageDraw.Draw(canvas)
+
+    # Subtle Bayer 4x4 halftone texture on the studio background
     bayer4 = [
         [0, 8, 2, 10],
         [12, 4, 14, 6],
         [3, 11, 1, 9],
         [15, 7, 13, 5],
     ]
-    resample = Image.Resampling.LANCZOS if is_photo else Image.Resampling.NEAREST
-    gray = ImageOps.fit(img.convert("L"), (size, size), method=resample)
-    if is_photo:
-        gray = ImageOps.autocontrast(gray, cutoff=2)
-    out = Image.new("RGB", (size, size), (46, 46, 46))
-    src = gray.load()
-    dst = out.load()
-    for y in range(size):
-        for x in range(size):
-            v = src[x, y]
-            threshold = (bayer4[y & 3][x & 3] + 0.5) * 16.0
-            if not is_photo and v == 58:
-                dst[x, y] = (46, 46, 46)
-            elif v > threshold:
-                dst[x, y] = (238, 238, 238)
+    cpx = canvas.load()
+    # First pass: classify mascot pixels vs background, apply crisp 2px Bayer dither on mascot
+    cell = 2
+    for y in range(0, size, cell):
+        for x in range(0, size, cell):
+            r, g, b = src_px[x, y]
+            # Mascot green pixels have significantly higher G than R and B
+            is_mascot = (g > 75) and (g - max(r, b) > 25)
+            # Dark eye cutouts inside mascot bounding box (center region)
+            if is_mascot:
+                # Compute brightness for shading (top highlights brighter, bottom deeper emerald)
+                lum = int(min(255, max(0, (g - 55) * 1.35)))
+                bx = (x // cell) & 3
+                by = (y // cell) & 3
+                thresh = (bayer4[by][bx] + 0.5) * 16.0
+                if lum > thresh + 42:
+                    col = (134, 239, 172)   # Bright mint highlight (#86efac)
+                elif lum > thresh - 24:
+                    col = (34, 197, 94)     # Core emerald (#22c55e)
+                else:
+                    col = (14, 34, 20)      # Deep dither shadow
+                for dy in range(cell):
+                    for dx in range(cell):
+                        if x + dx < size and y + dy < size:
+                            cpx[x + dx, y + dy] = col
             else:
-                dst[x, y] = (14, 14, 14)
+                # Check if this pixel is an eye cutout (surrounded by mascot horizontally)
+                # Mascot eyes sit roughly in x: 150..284, y: 165..245
+                if 155 <= x <= 280 and 165 <= y <= 245 and r < 45 and g < 45 and b < 45:
+                    col = (10, 14, 11)
+                    for dy in range(cell):
+                        for dx in range(cell):
+                            if x + dx < size and y + dy < size:
+                                cpx[x + dx, y + dy] = col
+
+    # Second pass: overlay crisp binary '1' and '0' micro-bits inside the mascot & faintly in background
+    bit_font = load_font("consolab.ttf", 10)
+    bg_font = load_font("consola.ttf", 9)
+    step_x, step_y = 10, 11
+    for row_i, y in enumerate(range(4, size - 8, step_y)):
+        for col_i, x in enumerate(range(4, size - 8, step_x)):
+            r, g, b = src_px[min(size - 1, x + 3), min(size - 1, y + 4)]
+            is_mascot = (g > 75) and (g - max(r, b) > 25)
+            bit = "1" if ((row_i * 29 + col_i * 13 + (row_i ^ col_i)) % 5) in (0, 2, 4) else "0"
+            if is_mascot:
+                # Crisp contrasting binary bits embedded into the dithered silhouette
+                if g > 185:
+                    draw.text((x, y), bit, fill=(220, 252, 231), font=bit_font)  # Bright mint-white
+                elif g > 140:
+                    draw.text((x, y), bit, fill=(10, 28, 16), font=bit_font)     # Dark etched bit
+                else:
+                    draw.text((x, y), bit, fill=(74, 222, 128), font=bit_font)   # Phosphor green bit
+            else:
+                # Ultra-subtle dark matrix bits on the studio backdrop (keeps focus 100% on mascot)
+                if not (155 <= x <= 280 and 165 <= y <= 245):
+                    if (row_i + col_i) % 2 == 0:
+                        draw.text((x, y), bit, fill=(46, 56, 48), font=bg_font)
+
     buf = io.BytesIO()
-    out.save(buf, format="PNG", optimize=True)
+    canvas.save(buf, format="PNG", optimize=True)
     return base64.b64encode(buf.getvalue()).decode("ascii")
-
-
-def render_icosahedron_artwork(size: int = 128) -> str:
-    """Procedurally renders a dramatic chiaroscuro 3D icosahedron (D20), Bayer 1-bit dithered."""
-    res = size * 2
-    img = Image.new("L", (res, res), 58)  # Flat studio charcoal backdrop (sentinel=58)
-    draw = ImageDraw.Draw(img)
-    cx, cy = res / 2.0, res / 2.0
-
-    # Golden ratio icosahedron vertices
-    phi = (1.0 + math.sqrt(5.0)) / 2.0
-    raw_verts = [
-        (-1, phi, 0), (1, phi, 0), (-1, -phi, 0), (1, -phi, 0),
-        (0, -1, phi), (0, 1, phi), (0, -1, -phi), (0, 1, -phi),
-        (phi, 0, -1), (phi, 0, 1), (-phi, 0, -1), (-phi, 0, 1),
-    ]
-    verts = []
-    # Rotate for iconic dramatic angle
-    ax, ay, az = 0.42, 0.55, 0.18
-    for vx, vy, vz in raw_verts:
-        l = math.sqrt(vx * vx + vy * vy + vz * vz)
-        vx, vy, vz = vx / l, vy / l, vz / l
-        # Rot X
-        vy, vz = vy * math.cos(ax) - vz * math.sin(ax), vy * math.sin(ax) + vz * math.cos(ax)
-        # Rot Y
-        vx, vz = vx * math.cos(ay) + vz * math.sin(ay), -vx * math.sin(ay) + vz * math.cos(ay)
-        # Rot Z
-        vx, vy = vx * math.cos(az) - vy * math.sin(az), vx * math.sin(az) + vy * math.cos(az)
-        verts.append((vx, vy, vz))
-
-    faces = [
-        (0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11),
-        (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8),
-        (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9),
-        (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1),
-    ]
-
-    # Key light from top-left-front + rim light from right
-    light = (-0.52, -0.58, 0.63)
-    rim = (0.78, 0.25, -0.57)
-    scale = res * 0.40
-
-    # Sort faces by average Z (painter's algorithm)
-    face_list = []
-    for i, j, k in faces:
-        v0, v1, v2 = verts[i], verts[j], verts[k]
-        ux, uy, uz = v1[0] - v0[0], v1[1] - v0[1], v1[2] - v0[2]
-        wx, wy, wz = v2[0] - v0[0], v2[1] - v0[1], v2[2] - v0[2]
-        nx = uy * wz - uz * wy
-        ny = uz * wx - ux * wz
-        nz = ux * wy - uy * wx
-        nl = math.sqrt(nx * nx + ny * ny + nz * nz) or 1.0
-        nx, ny, nz = nx / nl, ny / nl, nz / nl
-        # Only front-facing
-        if nz > -0.05:
-            avg_z = (v0[2] + v1[2] + v2[2]) / 3.0
-            diff = max(0.0, nx * light[0] + ny * light[1] + nz * light[2])
-            rim_v = max(0.0, nx * rim[0] + ny * rim[1] + nz * rim[2]) ** 2 * 0.45
-            shade = int(min(252, max(16, 22 + diff * 225 + rim_v * 140)))
-            pts = [(cx + v[0] * scale, cy + v[1] * scale) for v in (v0, v1, v2)]
-            face_list.append((avg_z, pts, shade))
-
-    face_list.sort(key=lambda t: t[0])
-    for _, pts, shade in face_list:
-        draw.polygon(pts, fill=shade, outline=20)
-
-    # Crisp specular highlight lines on brightest edges
-    for _, pts, shade in face_list:
-        if shade > 165:
-            draw.line([pts[0], pts[1], pts[2], pts[0]], fill=245, width=1)
-
-    return bayer_dither_to_png_b64(img, size=size)
 
 
 def build_banner() -> str:
     w, h = 1200, 296
-    # Dense PCB-style circuit traces with 45-degree bends & via rings
+    # Dense PCB-style circuit traces in deep charcoal-green & emerald
     traces = [
-        ("M0 34 L184 34 L224 74 L430 74", "#333333", 1.2, 6.2, "-1.4s"),
-        ("M0 68 L112 68 L168 124 L356 124 L394 86 L540 86", "#444444", 1.2, 7.5, "-4.1s"),
-        ("M0 112 L94 112 L144 162 L292 162", "#3a2525", 1.3, 5.4, "-2.3s"),
-        ("M0 174 L148 174 L208 114 L388 114", "#4a2424", 1.3, 6.8, "-0.6s"),
-        ("M0 214 L236 214 L276 174 L468 174", "#2e2e2e", 1.2, 5.9, "-3.5s"),
-        ("M1200 42 L1012 42 L958 96 L784 96", "#333333", 1.2, 6.6, "-2.1s"),
-        ("M1200 94 L1068 94 L1004 158 L812 158", "#4a2424", 1.3, 7.2, "-4.9s"),
-        ("M1200 148 L982 148 L930 96 L748 96", "#3a3a3a", 1.2, 5.8, "-1.0s"),
-        ("M1200 198 L1042 198 L986 142 L842 142", "#2f2f2f", 1.2, 6.4, "-3.1s"),
-        ("M1200 228 L918 228 L874 184 L710 184", "#402626", 1.2, 7.9, "-5.2s"),
+        ("M0 34 L184 34 L224 74 L430 74", "#1f3326", 1.2, 6.2, "-1.4s"),
+        ("M0 68 L112 68 L168 124 L356 124 L394 86 L540 86", "#274532", 1.2, 7.5, "-4.1s"),
+        ("M0 112 L94 112 L144 162 L292 162", "#1c3b28", 1.3, 5.4, "-2.3s"),
+        ("M0 174 L148 174 L208 114 L388 114", "#244d33", 1.3, 6.8, "-0.6s"),
+        ("M0 214 L236 214 L276 174 L468 174", "#1e3024", 1.2, 5.9, "-3.5s"),
+        ("M1200 42 L1012 42 L958 96 L784 96", "#1f3326", 1.2, 6.6, "-2.1s"),
+        ("M1200 94 L1068 94 L1004 158 L812 158", "#244d33", 1.3, 7.2, "-4.9s"),
+        ("M1200 148 L982 148 L930 96 L748 96", "#274532", 1.2, 5.8, "-1.0s"),
+        ("M1200 198 L1042 198 L986 142 L842 142", "#1e3024", 1.2, 6.4, "-3.1s"),
+        ("M1200 228 L918 228 L874 184 L710 184", "#1c3b28", 1.2, 7.9, "-5.2s"),
     ]
     traces_svg = []
     for path, stroke, sw, dur, begin in traces:
         end_xy = path.split("L")[-1].strip().split()
         traces_svg.append(
             f'<path d="{path}" fill="none" stroke="{stroke}" stroke-width="{sw}"/>'
-            f'<circle cx="{end_xy[0]}" cy="{end_xy[1]}" r="3.5" fill="#0d0d0d" stroke="{stroke}" stroke-width="1.3"/>'
-            f'<circle r="2.6" fill="#ececec">'
+            f'<circle cx="{end_xy[0]}" cy="{end_xy[1]}" r="3.5" fill="#0a0e0b" stroke="{stroke}" stroke-width="1.3"/>'
+            f'<circle r="2.6" fill="#86efac">'
             f'<animateMotion dur="{dur}s" begin="{begin}" repeatCount="indefinite" path="{path}"/>'
             f"</circle>"
         )
 
-    # Decorative via-hole rows (like real PCB silkscreen/vias in lndsmedia)
     vias = []
     for x0, y0, n, dx, dy in [
         (560, 42, 6, 11, 0),
@@ -228,10 +210,10 @@ def build_banner() -> str:
     ]:
         for i in range(n):
             vias.append(
-                f'<circle cx="{x0 + i*dx}" cy="{y0 + i*dy}" r="3.2" fill="none" stroke="#666666" stroke-width="1.1" opacity="0.65"/>'
+                f'<circle cx="{x0 + i*dx}" cy="{y0 + i*dy}" r="3.2" fill="none" stroke="#3c664a" stroke-width="1.1" opacity="0.65"/>'
             )
 
-    dot_mask = generate_dot_matrix_text_mask("Pedro Moreira", 1040, 150, step=5)
+    bin_mask = generate_binary_text_mask("Pedro Moreira", 1060, 150)
 
     marquee_chunk = (
         "bem-vindo ao meu github   +   cibersegurança &amp; dados   +   "
@@ -240,8 +222,8 @@ def build_banner() -> str:
     )
     marquee_full = marquee_chunk * 2
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Pedro Moreira — Engenharia de Software, Cibersegurança, github.com/PedroM-K">
-  <title>Pedro Moreira — Engenharia de Software &amp; Cibersegurança</title>
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Pedro Moreira — Engenharia de Software, Cibersegurança e Dados, github.com/PedroM-K">
+  <title>Pedro Moreira — Engenharia de Software, Cibersegurança &amp; Dados</title>
   <defs>
     <style>
       .b {{ font-family: {FONT_SANS}; }}
@@ -255,26 +237,26 @@ def build_banner() -> str:
     </style>
     {SILVER_DEFS}
     <radialGradient id="calm" cx="50%" cy="46%" r="54%">
-      <stop offset="0" stop-color="#0d0d0d" stop-opacity="0.72"/>
-      <stop offset="0.75" stop-color="#0d0d0d" stop-opacity="0.25"/>
-      <stop offset="1" stop-color="#0d0d0d" stop-opacity="0"/>
+      <stop offset="0" stop-color="#0a0e0b" stop-opacity="0.72"/>
+      <stop offset="0.75" stop-color="#0a0e0b" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#0a0e0b" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="0.6" stop-color="#ececec"/>
-      <stop offset="1" stop-color="#cccccc"/>
+      <stop offset="0" stop-color="#dcfce7"/>
+      <stop offset="0.52" stop-color="#4ade80"/>
+      <stop offset="1" stop-color="#22c55e"/>
     </linearGradient>
     <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
-      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.75"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.8"/>
       <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
     <filter id="glow" x="-15%" y="-25%" width="130%" height="150%">
       <feGaussianBlur stdDeviation="7" result="b"/>
     </filter>
     <mask id="nm">
-      <g transform="translate(80, 42)">
-        {dot_mask}
+      <g transform="translate(70, 42)">
+        {bin_mask}
       </g>
     </mask>
     <clipPath id="clipAll"><rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="6"/></clipPath>
@@ -282,9 +264,8 @@ def build_banner() -> str:
   </defs>
 
   <g clip-path="url(#clipAll)">
-    <rect width="{w}" height="{h}" fill="#0d0d0d"/>
-    <!-- Subtle horizontal bus lines -->
-    <g stroke="#1b1b1b" stroke-width="1">
+    <rect width="{w}" height="{h}" fill="#0a0e0b"/>
+    <g stroke="#141e17" stroke-width="1">
       <line x1="0" y1="24" x2="{w}" y2="24"/>
       <line x1="0" y1="54" x2="{w}" y2="54"/>
       <line x1="0" y1="136" x2="{w}" y2="136"/>
@@ -297,40 +278,39 @@ def build_banner() -> str:
 
     <ellipse cx="600" cy="126" rx="640" ry="136" fill="url(#calm)"/>
 
-    <!-- Dot-matrix serif display title with subtle crimson/rose backlight & metallic sheen -->
-    <g filter="url(#glow)" opacity="0.55">
-      <rect x="80" y="42" width="1040" height="150" fill="#a84a8e" mask="url(#nm)"/>
+    <!-- Binary (1 & 0) serif display title with phosphor green glow & light sheen -->
+    <g filter="url(#glow)" opacity="0.52">
+      <rect x="70" y="42" width="1060" height="150" fill="#16a34a" mask="url(#nm)"/>
     </g>
     <g mask="url(#nm)">
-      <rect x="80" y="42" width="1040" height="150" fill="url(#ink)"/>
+      <rect x="70" y="42" width="1060" height="150" fill="url(#ink)"/>
       <g transform="skewX(-22)">
         <rect class="sw" x="0" y="42" width="170" height="150" fill="url(#sheen)"/>
       </g>
     </g>
 
-    <text class="m" x="600" y="226" font-size="16" fill="#cfcfcf" text-anchor="middle">Engenharia de Software   ·   Cibersegurança &amp; Dados   ·   github.com/PedroM-K</text>
+    <text class="m" x="600" y="226" font-size="16" fill="#bfd4c4" text-anchor="middle">Engenharia de Software   ·   Cibersegurança &amp; Dados   ·   github.com/PedroM-K</text>
 
     <!-- Bottom marquee bar -->
-    <rect x="0" y="258" width="{w}" height="38" fill="#232323"/>
+    <rect x="0" y="258" width="{w}" height="38" fill="#18211b"/>
     <rect x="0" y="258" width="{w}" height="1.5" fill="url(#chrome)"/>
     <g clip-path="url(#clipMq)">
       <g class="mq">
-        <text class="m" x="0" y="282" font-size="14.5" fill="#efefef">{marquee_full}</text>
+        <text class="m" x="0" y="282" font-size="14.5" fill="#d9f5e1">{marquee_full}</text>
       </g>
     </g>
   </g>
-  <rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="6" fill="none" stroke="#6a6a6a" stroke-opacity="0.6"/>
+  <rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="6" fill="none" stroke="#47634f" stroke-opacity="0.7"/>
 </svg>'''
 
 
 def build_profile(artwork_b64: str) -> str:
     w, h = 1200, 756
-    # Left column: x=0..712 (width 712), Right column: x=730..1200 (width 470)
     lw = 712
     rx = 730
     rw = 470
 
-    def detail_rows(y_start: int, rows: list[tuple[str, str]], row_h: int = 34) -> str:
+    def detail_rows(y_start: int, rows: list[tuple[str, str]], row_h: int = 32) -> str:
         out = []
         y = y_start
         for idx, (k, v) in enumerate(rows):
@@ -352,13 +332,13 @@ def build_profile(artwork_b64: str) -> str:
     ]
     interests = [
         ("Segurança", "Triagem estática de malware (PE, ZIP/JAR), regras YARA-X"),
-        ("Linguagens", "Python, TypeScript, JavaScript, Java"),
-        ("Web & App", "React, Vite, Tailwind CSS, Node.js, Electron"),
-        ("Dados & Ops", "PostgreSQL, Supabase, Docker, Git"),
+        ("Dados", "Modelagem, PostgreSQL, Supabase, análise e visualização"),
+        ("Linguagens", "Python, TypeScript, JavaScript, Java, SQL"),
+        ("Web & App", "React, Vite, Tailwind CSS, Node.js, Electron, Docker"),
         ("Projetos", "Ferramentas de segurança, bots Discord e sistemas de RPG"),
     ]
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Perfil de Pedro Moreira de Souza: estudante de Engenharia de Software focado em cibersegurança e desenvolvimento web.">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Perfil de Pedro Moreira de Souza: estudante de Engenharia de Software focado em cibersegurança e dados.">
   <title>Perfil — Pedro Moreira de Souza</title>
   <defs>
     <style>
@@ -373,7 +353,7 @@ def build_profile(artwork_b64: str) -> str:
   </defs>
 
   <!-- LEFT: Network status banner -->
-  <rect x="0.5" y="0.5" width="{lw-1}" height="52" fill="{BG_CARD}" stroke="{ONLINE}" stroke-width="1.3"/>
+  <rect x="0.5" y="0.5" width="{lw-1}" height="52" fill="{BG_CARD}" stroke="{ACCENT_MID}" stroke-width="1.3"/>
   <text class="b" x="{lw/2}" y="32" font-size="16" font-weight="700" fill="{TEXT_PRI}" text-anchor="middle">Pedro está aberto a oportunidades em tecnologia</text>
 
   <!-- LEFT: Blurbs Window -->
@@ -381,7 +361,7 @@ def build_profile(artwork_b64: str) -> str:
     <rect x="0.5" y="0.5" width="{lw-1}" height="240" fill="{BG_CARD}" stroke="{BORDER}"/>
     <rect x="1" y="1" width="{lw-2}" height="32" fill="url(#silver)"/>
     <line x1="1" y1="33" x2="{lw-1}" y2="33" stroke="#000000" stroke-opacity="0.5"/>
-    <text class="b" x="14" y="22" font-size="14.5" font-weight="700" fill="#060606">Sobre Pedro</text>
+    <text class="b" x="14" y="22" font-size="14.5" font-weight="700" fill="#060a07">Sobre Pedro</text>
 
     <text class="b" x="18" y="60" font-size="14" font-weight="700" fill="{ACCENT}">Sobre mim:</text>
     <text class="b" x="18" y="83" font-size="13.5" fill="{TEXT_PRI}">Estudante de Engenharia de Software focado em aprender construindo</text>
@@ -399,7 +379,7 @@ def build_profile(artwork_b64: str) -> str:
     <rect x="0.5" y="0.5" width="{lw-1}" height="208" fill="{BG_CARD}" stroke="{BORDER}"/>
     <rect x="1" y="1" width="{lw-2}" height="32" fill="url(#silver)"/>
     <line x1="1" y1="33" x2="{lw-1}" y2="33" stroke="#000000" stroke-opacity="0.5"/>
-    <text class="b" x="14" y="22" font-size="14.5" font-weight="700" fill="#060606">Detalhes</text>
+    <text class="b" x="14" y="22" font-size="14.5" font-weight="700" fill="#060a07">Detalhes</text>
     {detail_rows(40, details, 32)}
   </g>
 
@@ -408,19 +388,19 @@ def build_profile(artwork_b64: str) -> str:
     <rect x="0.5" y="0.5" width="{lw-1}" height="208" fill="{BG_CARD}" stroke="{BORDER}"/>
     <rect x="1" y="1" width="{lw-2}" height="32" fill="url(#silver)"/>
     <line x1="1" y1="33" x2="{lw-1}" y2="33" stroke="#000000" stroke-opacity="0.5"/>
-    <text class="b" x="14" y="22" font-size="14.5" font-weight="700" fill="#060606">Stacks &amp; Interesses</text>
+    <text class="b" x="14" y="22" font-size="14.5" font-weight="700" fill="#060a07">Stacks &amp; Interesses</text>
     {detail_rows(40, interests, 32)}
   </g>
 
-  <!-- RIGHT: Portrait / Artwork Card -->
+  <!-- RIGHT: Portrait / Binary Dithered Mascot Card -->
   <g transform="translate({rx}, 0)">
     <rect x="0.5" y="0.5" width="{rw-1}" height="755" fill="{BG_CARD}" stroke="{BORDER}"/>
     <rect x="1" y="1" width="{rw-2}" height="32" fill="url(#silver)"/>
     <line x1="1" y1="33" x2="{rw-1}" y2="33" stroke="#000000" stroke-opacity="0.5"/>
-    <text class="b" x="14" y="22" font-size="14.5" font-weight="700" fill="#060606">Pedro Moreira</text>
+    <text class="b" x="14" y="22" font-size="14.5" font-weight="700" fill="#060a07">Pedro Moreira</text>
 
-    <!-- Dithered 1-bit monochrome frame -->
-    <rect x="16" y="48" width="438" height="438" fill="#181818" stroke="#ececec" stroke-width="2"/>
+    <!-- Dithered + Binary (1/0) mascot frame -->
+    <rect x="16" y="48" width="438" height="438" fill="#18201a" stroke="#c6d6ca" stroke-width="2"/>
     <image x="18" y="50" width="434" height="434" href="data:image/png;base64,{artwork_b64}" style="image-rendering: pixelated; image-rendering: crisp-edges;"/>
 
     <!-- Metadata below artwork -->
@@ -429,9 +409,9 @@ def build_profile(artwork_b64: str) -> str:
     <text class="b" x="20" y="576" font-size="14" fill="{TEXT_MUTED}">Brasil</text>
 
     <!-- Online badge -->
-    <rect x="20" y="596" width="144" height="30" rx="2" fill="#0e1e1c" stroke="{ONLINE}" stroke-opacity="0.45"/>
-    <circle cx="36" cy="611" r="4.5" fill="{ONLINE}" class="pulse"/>
-    <text class="b" x="50" y="616" font-size="13.5" font-weight="700" fill="{ONLINE}">Online agora!</text>
+    <rect x="20" y="596" width="144" height="30" rx="2" fill="#0d1f14" stroke="{ACCENT_MID}" stroke-opacity="0.55"/>
+    <circle cx="36" cy="611" r="4.5" fill="{ACCENT}" class="pulse"/>
+    <text class="b" x="50" y="616" font-size="13.5" font-weight="700" fill="{ACCENT}">Online agora!</text>
 
     <!-- Right-side compact stats -->
     <line x1="20" y1="648" x2="{rw-20}" y2="648" stroke="{BORDER_DIM}"/>
@@ -452,7 +432,7 @@ def build_profile(artwork_b64: str) -> str:
 def build_silver_bar(title: str, right_hint: str = "") -> str:
     w, h = 1200, 40
     right_el = (
-        f'<text class="m" x="{w-14}" y="25" font-size="12" fill="#2a2a2a" text-anchor="end">{escape(right_hint)}</text>'
+        f'<text class="m" x="{w-14}" y="25" font-size="12" fill="#233026" text-anchor="end">{escape(right_hint)}</text>'
         if right_hint
         else ""
     )
@@ -468,12 +448,12 @@ def build_silver_bar(title: str, right_hint: str = "") -> str:
   </defs>
   <rect width="{w}" height="{h}" rx="3" fill="url(#silver)"/>
   <rect x="0" y="{h-1}" width="{w}" height="1" fill="#000000" fill-opacity="0.5"/>
-  <text class="b" x="14" y="26" font-size="16" fill="#060606" font-weight="700">{escape(title)}</text>
+  <text class="b" x="14" y="26" font-size="16" fill="#060a07" font-weight="700">{escape(title)}</text>
   {right_el}
 </svg>'''
 
 
-def pixel_grid(pattern: list[str], x0: int, y0: int, cell: int = 4, color: str = ACCENT) -> str:
+def pixel_grid(pattern: list[str], x0: int, y0: int, cell: int = 4, color: str = ACCENT_MID) -> str:
     rects = []
     for r, row in enumerate(pattern):
         for c, ch in enumerate(row):
@@ -484,7 +464,7 @@ def pixel_grid(pattern: list[str], x0: int, y0: int, cell: int = 4, color: str =
 
 def build_contact_btn(label: str, pattern: list[str], delay: str) -> str:
     w, h = 296, 66
-    icon = pixel_grid(pattern, 18, 19, cell=4, color=ACCENT)
+    icon = pixel_grid(pattern, 18, 19, cell=4, color=ACCENT_MID)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{escape(label)}">
   <title>{escape(label)}</title>
   <defs>
@@ -516,7 +496,7 @@ def build_project_row(name: str, desc: str, stack: str) -> str:
     </style>
   </defs>
   <rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" fill="{BG_CARD}" stroke="{BORDER}"/>
-  <rect x="1" y="1" width="4" height="{h-2}" fill="{ACCENT}"/>
+  <rect x="1" y="1" width="4" height="{h-2}" fill="{ACCENT_MID}"/>
   <text class="m" x="24" y="34" font-size="17" font-weight="700" fill="{TEXT_PRI}">{escape(name)}</text>
   <text class="b" x="24" y="60" font-size="13.5" fill="{TEXT_SEC}">{escape(desc)}</text>
   <text class="m" x="{w-64}" y="47" font-size="12.5" fill="{TEXT_MUTED}" text-anchor="end">{escape(stack)}</text>
@@ -539,43 +519,20 @@ def build_footer() -> str:
       @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}
     </style>
   </defs>
-  <rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="6" fill="#0d0d0d" stroke="{BORDER}"/>
-  <text class="s" x="48" y="84" font-size="44" fill="#f4f6f8">Vamos construir algo.</text>
+  <rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="6" fill="#0a0e0b" stroke="{BORDER}"/>
+  <text class="s" x="48" y="84" font-size="44" fill="#e8f2ea">Vamos construir algo.</text>
   <rect class="blink" x="478" y="48" width="6" height="40" fill="{ACCENT}"/>
-  <text class="m" x="48" y="130" font-size="17" fill="{TEXT_PRI}" font-weight="700">pedromoreiralonga999@gmail.com  →</text>
+  <text class="m" x="48" y="130" font-size="17" fill="{ACCENT}" font-weight="700">pedromoreiralonga999@gmail.com  →</text>
   <line x1="48" y1="158" x2="{w-48}" y2="158" stroke="{BORDER_DIM}"/>
   <text class="m" x="48" y="186" font-size="12.5" fill="{TEXT_MUTED}">Pedro Moreira de Souza  ·  Engenharia de Software  ·  github.com/PedroM-K</text>
   <text class="m" x="{w-48}" y="186" font-size="12.5" fill="{TEXT_MUTED}" text-anchor="end">© 2026</text>
 </svg>'''
 
 
-def encode_avatar_png_b64(img_path: Path, size: int = 434) -> str:
-    """Encodes the avatar image cleanly at display size for embedding in profile.svg."""
-    img = ImageOps.fit(Image.open(img_path).convert("RGB"), (size, size), method=Image.Resampling.LANCZOS)
-    buf = io.BytesIO()
-    img.save(buf, format="PNG", optimize=True)
-    return base64.b64encode(buf.getvalue()).decode("ascii")
-
-
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Gera os SVGs do perfil GitHub PedroM-K.")
-    parser.add_argument("--photo", type=Path, default=None, help="Foto opcional para o card de perfil.")
-    parser.add_argument("--dither", action="store_true", help="Aplica dithering 1-bit monocromático na foto.")
-    args = parser.parse_args()
+    avatar_path = ASSETS / "avatar.png"
+    artwork_b64 = render_binary_dither_mascot(avatar_path, size=434)
 
-    default_avatar = ASSETS / "avatar.png"
-    target_photo = args.photo if (args.photo and args.photo.exists()) else (default_avatar if default_avatar.exists() else None)
-
-    if target_photo and args.dither:
-        artwork_b64 = bayer_dither_to_png_b64(Image.open(target_photo), size=128, is_photo=True)
-        print(f"Usando imagem (dither 1-bit): {target_photo}")
-    elif target_photo:
-        artwork_b64 = encode_avatar_png_b64(target_photo, size=434)
-        print(f"Usando avatar colorido: {target_photo}")
-    else:
-        artwork_b64 = render_icosahedron_artwork(size=128)
-
-    # 7x7 pixel art icons (crisp 4px grid = 28x28)
     icon_mail = [
         "#######",
         "##...##",
@@ -644,11 +601,6 @@ def main() -> None:
         ),
         "footer.svg": build_footer(),
     }
-
-    # Remove old unused SVGs from previous version
-    for old in ASSETS.glob("*.svg"):
-        if old.name not in files:
-            old.unlink()
 
     for name, content in files.items():
         (ASSETS / name).write_text(content, encoding="utf-8", newline="\n")
