@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="mailto:pedromoreiralonga999@gmail.com"><img src="assets/link-1.svg?v=5" width="24.4%" alt="E-mail: pedromoreiralonga999@gmail.com"></a>
-  <a href="https://linkedin.com/in/pedro-moreira-82a8a136a/"><img src="assets/link-2.svg?v=5" width="24.4%" alt="LinkedIn de Pedro Moreira"></a>
+  <a href="https://www.linkedin.com/in/pedromoreira-sec/"><img src="assets/link-2.svg?v=6" width="24.4%" alt="LinkedIn de Pedro Moreira"></a>
   <a href="https://github.com/PedroM-K?tab=repositories"><img src="assets/link-3.svg?v=6" width="24.4%" alt="Repositórios autorais de PedroM-K"></a>
   <a href="https://github.com/PedroM-K?tab=stars"><img src="assets/link-4.svg?v=5" width="24.4%" alt="Favoritos de PedroM-K"></a>
 </p>

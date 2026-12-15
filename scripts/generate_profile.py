@@ -625,7 +625,7 @@ def main() -> None:
         "banner.svg": build_banner(mascot_b64),
         "about.svg": build_about(),
         "link-1.svg": build_link_chip("01", "E-mail", "pedromoreiralonga999"),
-        "link-2.svg": build_link_chip("02", "LinkedIn", "/in/pedro-moreira"),
+        "link-2.svg": build_link_chip("02", "LinkedIn", "/in/pedromoreira-sec"),
         "link-3.svg": build_link_chip("03", "Repositórios", "10 projetos autorais"),
         "link-4.svg": build_link_chip("04", "Favoritos", "Stars no GitHub"),
         "activity.svg": build_activity(contrib_path),
