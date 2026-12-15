@@ -8,6 +8,7 @@ Uso:
 
 from __future__ import annotations
 
+import argparse
 import base64
 import io
 import json
@@ -15,7 +16,10 @@ from datetime import datetime
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+try:
+    from PIL import Image, ImageDraw, ImageFont, ImageOps
+except ImportError:
+    Image = ImageDraw = ImageFont = ImageOps = None  # Only needed for full regen, not --activity-only
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
@@ -617,8 +621,18 @@ def build_footer(wolf_b64: str) -> str:
 
 
 def main() -> None:
-    mascot_b64 = render_binary_dither_mascot(ASSETS / "avatar.png", size=204)
+    parser = argparse.ArgumentParser(description="Gera os SVGs do perfil GitHub PedroM-K.")
+    parser.add_argument("--activity-only", action="store_true", help="Regenera apenas assets/activity.svg (sem Pillow).")
+    args = parser.parse_args()
+
     contrib_path = ROOT / "scripts" / "contributions.json"
+    if args.activity_only:
+        svg = build_activity(contrib_path)
+        (ASSETS / "activity.svg").write_text(svg, encoding="utf-8", newline="\n")
+        print("Gerado: assets/activity.svg")
+        return
+
+    mascot_b64 = render_binary_dither_mascot(ASSETS / "avatar.png", size=204)
     wolf_b64 = render_binary_stipple_wolf(ROOT / "scripts" / "wolf_source.jpg", box_w=470, box_h=246)
 
     files: dict[str, str] = {

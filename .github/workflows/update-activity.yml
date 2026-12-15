@@ -1,0 +1,60 @@
+name: Atualizar Atividade do Perfil
+
+on:
+  schedule:
+    # Roda todo dia às 03:00 UTC (00:00 horário de Brasília)
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-activity:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositório
+        uses: actions/checkout@v4
+
+      - name: Buscar contribuições reais (GitHub GraphQL)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat << 'EOF' > /tmp/query.graphql
+          {
+            user(login: "PedroM-K") {
+              contributionsCollection {
+                contributionCalendar {
+                  totalContributions
+                  weeks {
+                    contributionDays {
+                      date
+                      contributionCount
+                      weekday
+                    }
+                  }
+                }
+              }
+            }
+          }
+          EOF
+          gh api graphql -F query=@/tmp/query.graphql \
+            --jq '{data: {viewer: .data.user}}' > scripts/contributions.json
+
+      - name: Regenerar assets/activity.svg
+        run: |
+          python3 scripts/generate_profile.py --activity-only
+          TODAY=$(date +%Y%m%d)
+          sed -i -E "s|assets/activity\.svg\?v=[0-9]+|assets/activity.svg?v=${TODAY}|g" README.md
+
+      - name: Commit e push se houver mudança
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scripts/contributions.json assets/activity.svg README.md
+          if git diff --cached --quiet; then
+            echo "Sem novidades na atividade."
+          else
+            git commit -m "chore: atualiza gráfico de atividade do perfil"
+            git push
+          fi
