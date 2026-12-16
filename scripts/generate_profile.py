@@ -652,25 +652,25 @@ def main() -> None:
             "Python · FastAPI · YARA-X · Docker",
         ),
         "proj-2.svg": build_project_card(
+            "PURPLE TEAM · DADOS",
+            "log-sentinel",
+            "CLI em Python para análise de logs SSH e HTTP, detecção",
+            "com MITRE ATT&CK, exportação JSON/CSV e Threat Hunting.",
+            "Python · SQLite · SQL · MITRE ATT&CK",
+        ),
+        "proj-3.svg": build_project_card(
             "WEB · TEMPO REAL",
             "codice-do-aventureiro-online",
             "Grimório e ficha digital interativa em tempo real para",
             "D&D 5.5e (SRD 5.2), com modos Mestre e Jogadores.",
             "TypeScript · React · Supabase · Tailwind",
         ),
-        "proj-3.svg": build_project_card(
+        "proj-4.svg": build_project_card(
             "DESKTOP · CLOUD",
             "Shadowrun-Anarchy-Cloud",
             "Gerenciador de fichas para Shadowrun: Anarchy com contas",
             "na nuvem, campanhas por convite e versão desktop.",
             "JavaScript · Electron · Supabase · PWA",
-        ),
-        "proj-4.svg": build_project_card(
-            "WEB · COMUNIDADE",
-            "compendio-o-chamado",
-            "Compêndio estático em HTML, CSS e JS puro para regras,",
-            "trilhas e itens da mesa O Chamado RPG no GitHub Pages.",
-            "HTML · CSS · JavaScript · GitHub Pages",
         ),
         "footer.svg": build_footer(wolf_b64),
     }

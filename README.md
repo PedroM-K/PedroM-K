@@ -14,9 +14,9 @@
 <img src="assets/projects-header.svg?v=5" width="100%" alt="05 / Projetos em Destaque">
 <p align="center">
   <a href="https://github.com/PedroM-K/malware-triage"><img src="assets/proj-1.svg?v=5" width="49.4%" alt="malware-triage: Workstation de triagem estática de malware e análise binária."></a>
-  <a href="https://github.com/PedroM-K/codice-do-aventureiro-online"><img src="assets/proj-2.svg?v=5" width="49.4%" alt="codice-do-aventureiro-online: Grimório e ficha digital em tempo real para D&D 5.5e."></a>
-  <a href="https://github.com/PedroM-K/Shadowrun-Anarchy-Cloud"><img src="assets/proj-3.svg?v=6" width="49.4%" alt="Shadowrun-Anarchy-Cloud: Gerenciador de fichas de Shadowrun: Anarchy na nuvem."></a>
-  <a href="https://github.com/PedroM-K/compendio-o-chamado"><img src="assets/proj-4.svg?v=6" width="49.4%" alt="compendio-o-chamado: Compêndio estático em HTML, CSS e JS para a mesa O Chamado RPG."></a>
+  <a href="https://github.com/PedroM-K/log-sentinel"><img src="assets/proj-2.svg?v=7" width="49.4%" alt="log-sentinel: CLI em Python para análise de logs SSH e HTTP, MITRE ATT&CK e Threat Hunting em SQLite."></a>
+  <a href="https://github.com/PedroM-K/codice-do-aventureiro-online"><img src="assets/proj-3.svg?v=7" width="49.4%" alt="codice-do-aventureiro-online: Grimório e ficha digital em tempo real para D&D 5.5e."></a>
+  <a href="https://github.com/PedroM-K/Shadowrun-Anarchy-Cloud"><img src="assets/proj-4.svg?v=7" width="49.4%" alt="Shadowrun-Anarchy-Cloud: Gerenciador de fichas de Shadowrun: Anarchy na nuvem."></a>
 </p>
 
 <a href="mailto:pedromoreiralonga999@gmail.com"><img src="assets/footer.svg?v=5" width="100%" alt="Contato: pedromoreiralonga999@gmail.com — Pedro Moreira de Souza"></a>

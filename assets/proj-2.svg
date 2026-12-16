@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 592 152" width="592" height="152" role="img" aria-label="codice-do-aventureiro-online: Grimório e ficha digital interativa em tempo real para D&amp;D 5.5e (SRD 5.2), com modos Mestre e Jogadores.">
-  <title>codice-do-aventureiro-online</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 592 152" width="592" height="152" role="img" aria-label="log-sentinel: CLI em Python para análise de logs SSH e HTTP, detecção com MITRE ATT&amp;CK, exportação JSON/CSV e Threat Hunting.">
+  <title>log-sentinel</title>
   <defs>
     <style>
       .sans { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; }
@@ -10,14 +10,14 @@
   <rect x="0.5" y="0.5" width="591" height="151" rx="4" fill="#0d120f" stroke="#233026"/>
   <rect x="1" y="1" width="590" height="3" fill="#22c55e" opacity="0.75"/>
 
-  <text class="mono" x="24" y="30" font-size="11" font-weight="700" fill="#4ade80" letter-spacing="1.4">WEB · TEMPO REAL</text>
+  <text class="mono" x="24" y="30" font-size="11" font-weight="700" fill="#4ade80" letter-spacing="1.4">PURPLE TEAM · DADOS</text>
   <text class="mono" x="568" y="32" font-size="16" fill="#4ade80" text-anchor="end">↗</text>
 
-  <text class="mono" x="24" y="58" font-size="18" font-weight="700" fill="#eef5f0">codice-do-aventureiro-online</text>
+  <text class="mono" x="24" y="58" font-size="18" font-weight="700" fill="#eef5f0">log-sentinel</text>
 
-  <text class="sans" x="24" y="84" font-size="13.5" fill="#a7baac">Grimório e ficha digital interativa em tempo real para</text>
-  <text class="sans" x="24" y="103" font-size="13.5" fill="#a7baac">D&amp;D 5.5e (SRD 5.2), com modos Mestre e Jogadores.</text>
+  <text class="sans" x="24" y="84" font-size="13.5" fill="#a7baac">CLI em Python para análise de logs SSH e HTTP, detecção</text>
+  <text class="sans" x="24" y="103" font-size="13.5" fill="#a7baac">com MITRE ATT&amp;CK, exportação JSON/CSV e Threat Hunting.</text>
 
   <line x1="24" y1="120" x2="568" y2="120" stroke="#18211a"/>
-  <text class="mono" x="24" y="139" font-size="11.5" fill="#6b7e70">TypeScript · React · Supabase · Tailwind</text>
+  <text class="mono" x="24" y="139" font-size="11.5" fill="#6b7e70">Python · SQLite · SQL · MITRE ATT&amp;CK</text>
 </svg>
