@@ -9,7 +9,7 @@
   <a href="https://github.com/PedroM-K?tab=stars"><img src="assets/link-4.svg?v=5" width="24.4%" alt="Favoritos de PedroM-K"></a>
 </p>
 
-<a href="https://github.com/PedroM-K?tab=repositories"><img src="assets/activity.svg?v=20261215" width="100%" alt="Atividade no GitHub: 159 contribuições nos últimos 12 meses, 19 dias ativos, pico de 54 em 11 dez."></a>
+<a href="https://github.com/PedroM-K?tab=repositories"><img src="assets/activity.svg?v=20261216" width="100%" alt="Atividade no GitHub: 159 contribuições nos últimos 12 meses, 19 dias ativos, pico de 54 em 11 dez."></a>
 
 <img src="assets/projects-header.svg?v=5" width="100%" alt="05 / Projetos em Destaque">
 <p align="center">
